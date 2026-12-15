@@ -41,6 +41,19 @@ struct Candidate {
     std::string relative;
 };
 
+// Decoded pixels stay alive for the runtime texture-lookup integration.
+// Keep the cache bounded for low-memory Android devices.
+struct PngTextureData {
+    std::string source_path;
+    int width = 0;
+    int height = 0;
+    std::vector<unsigned char> rgba;
+};
+
+static std::map<std::string, PngTextureData> g_png_texture_registry;
+static size_t g_png_texture_bytes = 0;
+static constexpr size_t kMaxPngTextureCacheBytes = 32ULL * 1024ULL * 1024ULL;
+
 static std::string trim(const std::string& input) {
     const auto first = input.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return {};
@@ -451,7 +464,9 @@ static bool validate_png(const Candidate& asset, std::string& reason) {
 // Decode a validated PNG to 8-bit RGBA. This stage verifies real pixel decoding;
 // the returned pixel buffer is released here until the RenderWare upload hook is ready.
 static bool decode_png_rgba(const Candidate& asset, int& width, int& height,
-                            int& source_channels, std::string& reason) {
+                            int& source_channels, std::vector<unsigned char>& rgba,
+                            std::string& reason) {
+    rgba.clear();
     width = height = source_channels = 0;
     if (!stbi_info(asset.absolute.c_str(), &width, &height, &source_channels)) {
         const char* why = stbi_failure_reason();
@@ -473,11 +488,21 @@ static bool decode_png_rgba(const Candidate& asset, int& width, int& height,
     }
     const bool dimensions_match =
         decoded_width == width && decoded_height == height;
-    stbi_image_free(pixels);
-    if (!dimensions_match) {
-        reason = "png-dimension-mismatch";
+    const size_t pixel_bytes = static_cast<size_t>(decoded_width) *
+                               static_cast<size_t>(decoded_height) * 4U;
+    if (!dimensions_match || pixel_bytes > kMaxPngTextureCacheBytes) {
+        stbi_image_free(pixels);
+        reason = dimensions_match ? "png-cache-entry-over-limit" : "png-dimension-mismatch";
         return false;
     }
+    try {
+        rgba.assign(pixels, pixels + pixel_bytes);
+    } catch (const std::bad_alloc&) {
+        stbi_image_free(pixels);
+        reason = "png-rgba-allocation-failed";
+        return false;
+    }
+    stbi_image_free(pixels);
     width = decoded_width;
     height = decoded_height;
     source_channels = decoded_channels;
@@ -677,6 +702,10 @@ static void run_scan() {
     std::set<std::string> addons;
     std::set<std::string> folders;
     scan_dir(selected_root, selected_root, "", discovered, addons, folders);
+    std::sort(discovered.begin(), discovered.end(),
+        [](const Candidate& a, const Candidate& b) {
+            return lower(a.relative) < lower(b.relative);
+        });
 
     // Index every IMG archive under the active game files directory. This is
     // intentionally not limited to gta3.img; other IMG archives may contain TXDs.
@@ -697,6 +726,8 @@ static void run_scan() {
     size_t invalid_png = 0;
     size_t mapped_png = 0;
     std::map<std::string, std::vector<std::string>> png_overrides;
+    g_png_texture_registry.clear();
+    g_png_texture_bytes = 0;
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
         const bool is_enabled = asset_enabled(cfg, relative);
@@ -712,8 +743,9 @@ static void run_scan() {
             } else {
                 ++valid_png;
                 int width = 0, height = 0, channels = 0;
+                std::vector<unsigned char> rgba;
                 std::string decode_reason;
-                if (!decode_png_rgba(item, width, height, channels, decode_reason)) {
+                if (!decode_png_rgba(item, width, height, channels, rgba, decode_reason)) {
                     ++decode_failed_png;
                     LOGW("PNG DECODE FAILED: %s (%s)", item.relative.c_str(),
                          decode_reason.c_str());
@@ -727,6 +759,24 @@ static void run_scan() {
                             const std::string key = lower(dictionary + "/" + texture);
                             png_overrides[key].push_back(item.relative);
                             ++mapped_png;
+                            if (g_png_texture_registry.find(key) != g_png_texture_registry.end()) {
+                                LOGW("PNG CACHE CONFLICT: %s; keeping first sorted candidate",
+                                     key.c_str());
+                            } else if (rgba.size() > kMaxPngTextureCacheBytes -
+                                                       g_png_texture_bytes) {
+                                LOGW("PNG CACHE LIMIT: skipping %s (32 MiB runtime cache is full)",
+                                     item.relative.c_str());
+                            } else {
+                                PngTextureData texture_data;
+                                texture_data.source_path = item.absolute;
+                                texture_data.width = width;
+                                texture_data.height = height;
+                                texture_data.rgba = std::move(rgba);
+                                g_png_texture_bytes += texture_data.rgba.size();
+                                g_png_texture_registry.emplace(key, std::move(texture_data));
+                                LOGI("PNG RGBA CACHED: txd=%s texture=%s (%dx%d)",
+                                     dictionary.c_str(), texture.c_str(), width, height);
+                            }
                             LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
                                  dictionary.c_str(), texture.c_str(), item.relative.c_str());
                         } else {
@@ -781,6 +831,8 @@ static void run_scan() {
          img_archives.size(), img_entries, addon_texture_candidates);
     LOGI("PNG scan: %zu structurally valid, %zu decoded RGBA8, %zu decode failure(s), %zu invalid container(s), %zu TXD/texture mapping candidate(s)",
          valid_png, decoded_png, decode_failed_png, invalid_png, mapped_png);
+    LOGI("PNG runtime cache: %zu texture(s), %zu/%zu bytes retained",
+         g_png_texture_registry.size(), g_png_texture_bytes, kMaxPngTextureCacheBytes);
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
     for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
@@ -791,7 +843,7 @@ static void run_scan() {
             for (const auto& path : entry.second) LOGW("  CANDIDATE: %s", path.c_str());
         }
     }
-    LOGW("PNG replacement map is prepared, but runtime RenderWare texture injection is not enabled in this build.");
+    LOGW("PNG RGBA cache is ready; RenderWare lookup/upload hook is the next integration stage and is not active yet.");
 }
 } // namespace xyz
 
