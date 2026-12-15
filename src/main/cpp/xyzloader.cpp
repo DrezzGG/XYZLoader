@@ -575,18 +575,22 @@ static bool resolve_png_target(const Candidate& asset,
     if (file_dot == std::string::npos || lower(filename.substr(file_dot)) != ".png") return false;
     texture = filename.substr(0, file_dot);
 
+    // TXD-named folders are accepted as an optional namespace, but PNG
+    // replacement is ultimately keyed by texture basename because SAUtils'
+    // lookup callback exposes only the texture name (not its TXD).
     std::string parent = rel.substr(0, file_slash);
     while (!parent.empty()) {
         const size_t slash = parent.find_last_of('/');
         const std::string leaf = parent.substr(slash == std::string::npos ? 0 : slash + 1);
         if (leaf.size() > 4 && lower(leaf.substr(leaf.size() - 4)) == ".txd") {
             dictionary = leaf.substr(0, leaf.size() - 4);
-            return !dictionary.empty() && !texture.empty();
+            break;
         }
         if (slash == std::string::npos) break;
         parent.resize(slash);
     }
-    return false;
+    // Also accept ordinary ModLoader-style paths such as <mod>/textures/foo.png.
+    return !texture.empty();
 }
 static bool has_matching_texture(const Candidate& dff,
                                  const std::vector<Candidate>& mods,
@@ -704,14 +708,12 @@ static void build_texture_name_lookup() {
     g_png_ambiguous_names.clear();
     for (const auto& entry : g_png_texture_registry) {
         const std::string::size_type slash = entry.first.find_last_of('/');
-        if (slash == std::string::npos || slash + 1 >= entry.first.size()) continue;
-        const std::string texture_name = entry.first.substr(slash + 1);
-        if (g_png_ambiguous_names.find(texture_name) != g_png_ambiguous_names.end()) continue;
-        const auto inserted = g_png_lookup_by_name.emplace(texture_name, entry.first);
-        if (!inserted.second && inserted.first->second != entry.first) {
-            g_png_lookup_by_name.erase(inserted.first);
-            g_png_ambiguous_names.insert(texture_name);
-        }
+        const std::string texture_name = slash == std::string::npos
+            ? entry.first : entry.first.substr(slash + 1);
+        if (texture_name.empty()) continue;
+        // Registry keys are texture basenames. Duplicate basenames have already
+        // been resolved deterministically during the sorted directory scan.
+        g_png_lookup_by_name.emplace(texture_name, entry.first);
     }
 }
 
@@ -883,23 +885,26 @@ static void run_scan() {
                     std::string dictionary, texture;
                     if (resolve_png_target(item, dictionary, texture)) {
                         if (is_enabled) {
-                            const std::string key = lower(dictionary + "/" + texture);
+                            // The SAUtils callback only supplies a texture name.
+                            // Use that same key for registration; requiring a TXD
+                            // directory here silently ignored normal PNG mod layouts.
+                            const std::string key = lower(texture);
                             png_overrides[key].push_back(item.relative);
                             ++mapped_png;
                             if (g_png_texture_registry.find(key) != g_png_texture_registry.end()) {
-                                LOGW("PNG CACHE CONFLICT: %s; keeping first sorted candidate",
-                                     key.c_str());
+                                LOGW("PNG TEXTURE CONFLICT: %s; keeping first sorted candidate (%s)",
+                                     key.c_str(), g_png_texture_registry[key].source_path.c_str());
                             } else {
                                 PngTextureData texture_data;
                                 texture_data.source_path = item.absolute;
                                 texture_data.width = width;
                                 texture_data.height = height;
                                 g_png_texture_registry.emplace(key, std::move(texture_data));
-                                LOGI("PNG replacement registered: txd=%s texture=%s (%dx%d)",
-                                     dictionary.c_str(), texture.c_str(), width, height);
+                                LOGI("PNG replacement registered: texture=%s txd-hint=%s (%dx%d)",
+                                     texture.c_str(), dictionary.c_str(), width, height);
                             }
-                            LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
-                                 dictionary.c_str(), texture.c_str(), item.relative.c_str());
+                            LOGI("PNG REPLACE MAP: texture=%s txd-hint=%s file=%s",
+                                 texture.c_str(), dictionary.c_str(), item.relative.c_str());
                         } else {
                             LOGI("PNG DECODED BUT DISABLED: %s", item.relative.c_str());
                         }
