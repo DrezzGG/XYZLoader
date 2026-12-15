@@ -2,5 +2,18 @@
 ; Author : Drezz
 ; Credit   : ChatGPT Codex
 
-; Automatic scanning and recursive scanning are built in.
-; ModDirectory = /storage/emulated/0/XYZLoader
+; Default folder: /storage/emulated/0/XYZLoader
+; Auto Scan and Recursive Scan are always enabled.
+; Folder rules use [folder/path] = 1 or 0.
+; File rules use -filename.ext = 1 or 0.
+; A file rule overrides its folder rule.
+
+[pain] = 1
+-pain.dff = 1
+-pain.txd = 1
+
+[carpack/car] = 1
+-bmw.dff = 1
+
+[Without folder] = 1
+-standalone.dff = 1
