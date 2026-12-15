@@ -630,6 +630,7 @@ static void run_scan() {
     std::map<std::string, std::vector<std::string>> png_overrides;
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
+        const bool is_enabled = asset_enabled(cfg, relative);
         const std::string ext = lower(item.relative.substr(
             item.relative.find_last_of('.') == std::string::npos
                 ? item.relative.size() : item.relative.find_last_of('.')));
@@ -643,17 +644,21 @@ static void run_scan() {
                 ++valid_png;
                 std::string dictionary, texture;
                 if (resolve_png_target(item, dictionary, texture)) {
-                    const std::string key = lower(dictionary + "/" + texture);
-                    png_overrides[key].push_back(item.relative);
-                    ++mapped_png;
-                    LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
-                         dictionary.c_str(), texture.c_str(), item.relative.c_str());
+                    if (is_enabled) {
+                        const std::string key = lower(dictionary + "/" + texture);
+                        png_overrides[key].push_back(item.relative);
+                        ++mapped_png;
+                        LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
+                             dictionary.c_str(), texture.c_str(), item.relative.c_str());
+                    } else {
+                        LOGI("PNG VALID BUT DISABLED: %s", item.relative.c_str());
+                    }
                 } else {
                     LOGI("PNG VALID (no TXD target folder): %s", item.relative.c_str());
                 }
             }
         }
-        if (asset_enabled(cfg, relative)) enabled.push_back(item);
+        if (is_enabled) enabled.push_back(item);
         else disabled.push_back(item);
     }
     for (const auto& entry : png_overrides) {
