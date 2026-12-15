@@ -1,7 +1,5 @@
-; Drezz XYZLoader - loader-wide settings only
-; This file does not contain mod ON/OFF entries.
-; Mod switches are stored separately in /storage/emulated/0/XYZLoader/modloader.ini.
+; Author: Drezz
+; Credit: ChatGPT Codex, GitHub
 
 [XYZLoader]
-; The loader folder stays outside /modloader/.
 LoaderDirectory = /storage/emulated/0/XYZLoader
