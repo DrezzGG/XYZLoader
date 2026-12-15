@@ -15,7 +15,7 @@ XYZLoader is a folder-based file replacement loader for the Android edition of G
 - Includes extensionless Android audio assets placed under an `audio/` path.
 - Does not redirect write/append handles or native `.so` library loads.
 - Keeps the existing PNG texture lookup integration through SAUtils.
-- Uses one ON/OFF switch per top-level mod folder.
+- Supports ON/OFF for root-level files, folders, and individual files; file switches override their folder or root-level switch.
 - Rejects Windows `.dll` files; they are not Android native libraries.
 
 **Runtime status:** a successful native build confirms compilation and ELF architecture only. It does not prove that the game hook or each replacement format works in-game. Actual replacement still requires device testing.
@@ -26,6 +26,7 @@ XYZLoader is a folder-based file replacement loader for the Android edition of G
 /storage/emulated/0/XYZLoader/
 ├── modloader.ini
 ├── modloader.log
+├── handling.cfg
 ├── carpack/
 │   ├── models/
 │   │   └── generic/
