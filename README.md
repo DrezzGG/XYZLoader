@@ -1,25 +1,26 @@
 # Drezz XYZLoader
 
 **Author:** Drezz  
-**Credits:** Open-source Android/AML community, RenderWare research contributors, ChatGPT (development assistance), GitHub  
+**Credit:** ChatGPT Codex  
 **Target:** GTA San Andreas Android (AML, 32-bit)
 
-XYZLoader is a folder-based mod discovery and configuration project inspired by the workflow of ModLoader for GTA SA PC.
+XYZLoader is a folder-based mod discovery project inspired by the workflow of ModLoader for GTA SA PC.
 
-## v1 foundation status
+## Current v1 foundation
 
-This branch establishes the native Android build scaffold and initial filesystem scanner:
+- Native library target: `libxyzloader32.so`
+- Target ABI: `armeabi-v7a` (32-bit ARM)
+- Config file: `DrezzXYZLoader.ini`
+- Automatic recursive scanning (always on; no config switches)
+- Folder ON/OFF rules
+- Individual file ON/OFF rules; a file rule overrides its folder rule
+- Optional `mod.ini` folder detection
+- Duplicate basename conflict reporting
+- Sorted relative paths for deterministic scan output
 
-- Native shared library target: `libxyzloader32.so`
-- Initial target ABI: `armeabi-v7a` (32-bit ARM)
-- Configuration filename: `DrezzXYZLoader.ini`
-- Custom mod directory
-- Automatic recursive directory discovery (built in; no config toggles)
-- Candidate asset logging for DFF, TXD, COL, IFP and selected data/config files
+**Important:** this build discovers and reports candidate assets. It does not yet replace GTA assets or hook RenderWare/AML streaming. A successful compile does not prove in-game mod loading.
 
-**Important:** This foundation build only discovers and logs candidate files. It does not yet replace GTA assets, hook RenderWare/streaming, apply folder/file ON/OFF rules, or guarantee compatibility with every AML/game version. A successful native compile is not proof that mods load in-game.
-
-## Directory layout
+## Folder layout
 
 ```
 /storage/emulated/0/XYZLoader/
@@ -27,34 +28,44 @@ This branch establishes the native Android build scaffold and initial filesystem
 ├── pain/
 │   ├── pain.dff
 │   └── pain.txd
-└── carpack/
-    └── car/
-        └── bmw.dff
+├── carpack/
+│   └── car/
+│       └── bmw.dff
+└── standalone.dff
 ```
 
-## Configuration
+## Configuration example
 
 Copy `DrezzXYZLoader.ini.example` to `/storage/emulated/0/XYZLoader/DrezzXYZLoader.ini`.
 
 ```ini
-[General]
-AutoScan = 1
-RecursiveScan = 1
-ModDirectory = /storage/emulated/0/XYZLoader
+; Drezz XYZLoader
+; Author : Drezz
+; Credit   : ChatGPT Codex
+
+[pain] = 1
+-pain.dff = 1
+-pain.txd = 1
+
+[carpack/car] = 1
+-bmw.dff = 1
+
+[Without folder] = 1
+-standalone.dff = 1
 ```
 
-Folder and per-file ON/OFF rules and addon metadata (`mod.ini`) are planned for the next stage.
+Auto Scan and Recursive Scan are built in and are not config options. Set `ModDirectory = /your/path` only when using a different root folder.
 
 ## Build
 
-Use Android NDK with CMake. Configure ABI `armeabi-v7a` and build target `xyzloader32`. The output shared library is named `libxyzloader32.so`.
+GitHub Actions builds the 32-bit Android shared library with the Android NDK and uploads it as a workflow artifact.
 
 ## Roadmap
 
-1. Complete and test scanner/config parser.
-2. Implement folder and individual-file enable/disable precedence.
-3. Define addon metadata format (`mod.ini`).
-4. Integrate asset replacement through verified AML/RenderWare hooks.
-5. Add conflict reporting, safe fallback, and in-game validation.
+1. Scanner and config core (this stage).
+2. Validate folder/file rules with test fixtures.
+3. Confirm addon metadata behavior.
+4. Integrate asset replacement using verified AML/RenderWare interfaces.
+5. Test in GTA SA Android on supported game/AML versions.
 
-No game files are bundled. Use mods only when you have the right to use them.
+No game assets are included.
