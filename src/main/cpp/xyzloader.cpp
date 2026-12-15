@@ -646,6 +646,12 @@ static void scan_dir(const std::string& root, const std::string& path,
             continue;
         }
         if (S_ISDIR(entry_stat.st_mode)) {
+            // Ignore the obsolete nested directory from earlier builds.
+            // Current mod folders must be direct children of XYZLoader.
+            if (relative.empty() && lower(name) == "modloader") {
+                LOGW("LEGACY DIRECTORY IGNORED: %s", full.c_str());
+                continue;
+            }
             folders.insert(rel);
             scan_dir(root, full, rel, assets, addons, folders, depth + 1);
             continue;
