@@ -26,24 +26,23 @@ XYZLoader is a folder-based file replacement loader for the Android edition of G
 /storage/emulated/0/XYZLoader/
 ├── modloader.ini
 ├── modloader.log
-└── modloader/
-    ├── carpack/
-    │   ├── models/
-    │   │   └── generic/
-    │   │       └── car.dff
-    │   └── audio/
-    │       └── ...
-    └── texturepack/
-        └── gta3.txd/
-            └── Uncompressed32bpp/
-                └── radar00.png
+├── carpack/
+│   ├── models/
+│   │   └── generic/
+│   │       └── car.dff
+│   └── audio/
+│       └── ...
+└── texturepack/
+    └── gta3.txd/
+        └── Uncompressed32bpp/
+            └── radar00.png
 
 <Game data directory>/
 └── configs/
     └── DrezzXYZLoader.ini
 ```
 
-**XYZLoader stays at** `/storage/emulated/0/XYZLoader/`. The `modloader/` subdirectory contains mod folders only; it does not contain DrezzXYZLoader or its loader configuration.
+**XYZLoader stays at** `/storage/emulated/0/XYZLoader/`. The mod folders, `modloader.ini`, and `modloader.log` all sit directly in this directory; no nested `modloader/` directory is created.
 
 ## Configuration
 
@@ -62,7 +61,7 @@ LoaderDirectory = /storage/emulated/0/XYZLoader
 [texturepack] = on
 ```
 
-Each entry controls the entire matching top-level folder inside `modloader/`. Nested asset folders and individual files do not get separate switches.
+Each entry controls the entire matching top-level mod folder directly inside `XYZLoader/`. Nested asset folders and individual files do not get separate switches.
 
 When migrating an older configuration, existing mod switches are read from `DrezzXYZLoader.ini`, copied into `modloader.ini`, and removed from the old file. The `DrezzXYZLoader.ini` file itself is kept.
 
