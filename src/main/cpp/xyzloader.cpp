@@ -156,7 +156,11 @@ static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
         ? filename : folder + "/" + filename;
     const auto file_rule = cfg.files.find(file_key);
     if (file_rule != cfg.files.end()) return file_rule->second;
-    return folder.empty() ? true : folder_enabled_for(cfg, folder);
+    if (folder.empty()) {
+        const auto root_rule = cfg.folders.find("without folder");
+        return root_rule == cfg.folders.end() ? true : root_rule->second;
+    }
+    return folder_enabled_for(cfg, folder);
 }
 
 static void scan_dir(const std::string& root, const std::string& path,
