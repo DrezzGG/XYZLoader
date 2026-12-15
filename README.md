@@ -92,6 +92,6 @@ GitHub Actions builds the 32-bit Android shared library with the Android NDK and
 3. SAUtils texture lookup listener and RenderWare PNG creation integration (current stage).
 4. Port the Android Mod Loader file funnel and streaming hooks to GTA SA Android v2.00 ARMv7 (the upstream Android port currently targets 2.11 ARM64 and cannot be copied directly).
 5. Connect the asset catalog to the v2.00 ARMv7 file-open/stream hooks for DFF, TXD, COL, IFP, IMG and texture loading.
-6. After PNG works in-game, implement Android-relevant DFF/TXD/COL/IFP and IMG streaming replacement. SCM and desktop-oriented WAV/MP3/OSW formats are intentionally excluded from the Android target.
+6. After PNG works in-game, implement Android-relevant DFF/TXD/COL/IFP and IMG streaming replacement.
 
 No game assets are included.
