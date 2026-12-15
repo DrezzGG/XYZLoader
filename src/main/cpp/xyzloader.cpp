@@ -648,6 +648,25 @@ static void write_dynamic_config(const std::string& config_path,
     }
     LOGI("Dynamic config refreshed: %s", config_path.c_str());
 }
+// Build a global texture-name lookup only for names that resolve to one TXD target.
+// The SAUtils callback provides the texture name, not the source dictionary, so
+// duplicate basenames across dictionaries must be excluded to prevent false swaps.
+static void build_texture_name_lookup() {
+    g_png_lookup_by_name.clear();
+    g_png_ambiguous_names.clear();
+    for (const auto& entry : g_png_texture_registry) {
+        const std::string::size_type slash = entry.first.find_last_of('/');
+        if (slash == std::string::npos || slash + 1 >= entry.first.size()) continue;
+        const std::string texture_name = entry.first.substr(slash + 1);
+        if (g_png_ambiguous_names.find(texture_name) != g_png_ambiguous_names.end()) continue;
+        const auto inserted = g_png_lookup_by_name.emplace(texture_name, entry.first);
+        if (!inserted.second && inserted.first->second != entry.first) {
+            g_png_lookup_by_name.erase(inserted.first);
+            g_png_ambiguous_names.insert(texture_name);
+        }
+    }
+}
+
 // Detect the exact GTA SA Android executable before any version-specific RW hook is installed.
 // SAUtils identifies v2.00 by the 32-bit marker at libGTASA.so + 0x202020.
 // SAUtils exposes the supported RenderWare texture loader and texture lookup
