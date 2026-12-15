@@ -48,11 +48,31 @@ struct PngTextureData {
     int width = 0;
     int height = 0;
     std::vector<unsigned char> rgba;
+    void* rw_texture = nullptr;
 };
 
+using GetTextureFromDBFn = void* (*)(const char*);
+using RtPNGImageReadFn = void* (*)(const char*);
+using RwImageFindRasterFormatFn = void (*)(void*, int, int*, int*, int*, int*);
+using RwRasterCreateFn = void* (*)(int, int, int, int);
+using RwRasterSetFromImageFn = void (*)(void*, void*);
+using RwRasterDestroyFn = void (*)(void*);
+using RwTextureCreateFn = void* (*)(void*);
+using RwImageDestroyFn = void (*)(void*);
+
 static std::map<std::string, PngTextureData> g_png_texture_registry;
+static std::map<std::string, std::string> g_png_lookup_by_name;
+static std::set<std::string> g_png_ambiguous_names;
 static size_t g_png_texture_bytes = 0;
 static constexpr size_t kMaxPngTextureCacheBytes = 32ULL * 1024ULL * 1024ULL;
+static GetTextureFromDBFn g_original_get_texture = nullptr;
+static RtPNGImageReadFn g_rt_png_image_read = nullptr;
+static RwImageFindRasterFormatFn g_rw_image_find_raster_format = nullptr;
+static RwRasterCreateFn g_rw_raster_create = nullptr;
+static RwRasterSetFromImageFn g_rw_raster_set_from_image = nullptr;
+static RwRasterDestroyFn g_rw_raster_destroy = nullptr;
+static RwTextureCreateFn g_rw_texture_create = nullptr;
+static RwImageDestroyFn g_rw_image_destroy = nullptr;
 
 static std::string trim(const std::string& input) {
     const auto first = input.find_first_not_of(" \t\r\n");
@@ -645,6 +665,127 @@ static void write_dynamic_config(const std::string& config_path,
 }
 // Detect the exact GTA SA Android executable before any version-specific RW hook is installed.
 // SAUtils identifies v2.00 by the 32-bit marker at libGTASA.so + 0x202020.
+// Create a RenderWare texture through GTA SA's exported RenderWare helpers.
+// This runs lazily from the game's texture lookup path, which is a render-thread call.
+static void* create_rw_texture_from_png(PngTextureData& data) {
+    if (data.rw_texture != nullptr) return data.rw_texture;
+    if (g_rt_png_image_read == nullptr || g_rw_image_find_raster_format == nullptr ||
+        g_rw_raster_create == nullptr || g_rw_raster_set_from_image == nullptr ||
+        g_rw_texture_create == nullptr || g_rw_image_destroy == nullptr) {
+        return nullptr;
+    }
+
+    void* image = g_rt_png_image_read(data.source_path.c_str());
+    if (image == nullptr) return nullptr;
+
+    int width = 0, height = 0, depth = 0, flags = 0;
+    g_rw_image_find_raster_format(image, 4, &width, &height, &depth, &flags);
+    if (width <= 0 || height <= 0) {
+        g_rw_image_destroy(image);
+        return nullptr;
+    }
+
+    // rwRASTERTYPETEXTURE is 4 in RenderWare.
+    void* raster = g_rw_raster_create(width, height, depth, flags);
+    if (raster == nullptr) {
+        g_rw_image_destroy(image);
+        return nullptr;
+    }
+    g_rw_raster_set_from_image(raster, image);
+    void* texture = g_rw_texture_create(raster);
+    g_rw_image_destroy(image);
+    if (texture == nullptr) {
+        if (g_rw_raster_destroy != nullptr) g_rw_raster_destroy(raster);
+        return nullptr;
+    }
+
+    data.rw_texture = texture;
+    // The RenderWare raster now owns the uploaded pixels; release the CPU RGBA
+    // copy to avoid retaining two full copies of each active texture.
+    std::vector<unsigned char>().swap(data.rgba);
+    return texture;
+}
+
+static void* texture_lookup_hook(const char* texture_name) {
+    if (texture_name != nullptr && *texture_name != '\0') {
+        const std::string name = lower(trim(texture_name));
+        if (g_png_ambiguous_names.find(name) == g_png_ambiguous_names.end()) {
+            const auto lookup = g_png_lookup_by_name.find(name);
+            if (lookup != g_png_lookup_by_name.end()) {
+                const auto found = g_png_texture_registry.find(lookup->second);
+                if (found != g_png_texture_registry.end()) {
+                    if (void* replacement = create_rw_texture_from_png(found->second)) {
+                        return replacement;
+                    }
+                    LOGW("RenderWare PNG texture creation failed: %s", texture_name);
+                }
+            }
+        }
+    }
+    return g_original_get_texture != nullptr
+        ? g_original_get_texture(texture_name) : nullptr;
+}
+
+static void build_texture_name_lookup() {
+    g_png_lookup_by_name.clear();
+    g_png_ambiguous_names.clear();
+    for (const auto& entry : g_png_texture_registry) {
+        const size_t slash = entry.first.find_last_of('/');
+        if (slash == std::string::npos || slash + 1 >= entry.first.size()) continue;
+        const std::string texture_name = entry.first.substr(slash + 1);
+        if (g_png_ambiguous_names.find(texture_name) != g_png_ambiguous_names.end()) continue;
+        const auto inserted = g_png_lookup_by_name.emplace(texture_name, entry.first);
+        if (!inserted.second) {
+            g_png_lookup_by_name.erase(texture_name);
+            g_png_ambiguous_names.insert(texture_name);
+            LOGW("PNG texture name is ambiguous across TXD dictionaries; skipping override: %s",
+                 texture_name.c_str());
+        }
+    }
+}
+
+static bool install_renderware_texture_lookup() {
+    if (aml == nullptr) return false;
+    void* game_handle = aml->GetLibHandle("libGTASA.so");
+    if (game_handle == nullptr) {
+        LOGE("Cannot obtain libGTASA handle for RenderWare texture hook");
+        return false;
+    }
+
+    const uintptr_t lookup_address = aml->GetSym(
+        game_handle, "_ZN22TextureDatabaseRuntime10GetTextureEPKc");
+    g_rt_png_image_read = reinterpret_cast<RtPNGImageReadFn>(
+        aml->GetSym(game_handle, "_Z14RtPNGImageReadPKc"));
+    g_rw_image_find_raster_format = reinterpret_cast<RwImageFindRasterFormatFn>(
+        aml->GetSym(game_handle, "_Z23RwImageFindRasterFormatP7RwImageiPiS1_S1_S1_"));
+    g_rw_raster_create = reinterpret_cast<RwRasterCreateFn>(
+        aml->GetSym(game_handle, "_Z14RwRasterCreateiiii"));
+    g_rw_raster_set_from_image = reinterpret_cast<RwRasterSetFromImageFn>(
+        aml->GetSym(game_handle, "_Z20RwRasterSetFromImageP8RwRasterP7RwImage"));
+    g_rw_raster_destroy = reinterpret_cast<RwRasterDestroyFn>(
+        aml->GetSym(game_handle, "_Z15RwRasterDestroyP8RwRaster"));
+    g_rw_texture_create = reinterpret_cast<RwTextureCreateFn>(
+        aml->GetSym(game_handle, "_Z15RwTextureCreateP8RwRaster"));
+    g_rw_image_destroy = reinterpret_cast<RwImageDestroyFn>(
+        aml->GetSym(game_handle, "_Z14RwImageDestroyP7RwImage"));
+
+    if (lookup_address == 0 || g_rt_png_image_read == nullptr ||
+        g_rw_image_find_raster_format == nullptr || g_rw_raster_create == nullptr ||
+        g_rw_raster_set_from_image == nullptr || g_rw_texture_create == nullptr ||
+        g_rw_image_destroy == nullptr) {
+        LOGE("RenderWare lookup hook unavailable: required GTA SA v2.00 symbols missing");
+        return false;
+    }
+
+    if (!aml->Hook(game_handle, reinterpret_cast<void*>(lookup_address),
+                   reinterpret_cast<void**>(&g_original_get_texture))) {
+        LOGE("AML failed to install RenderWare texture lookup hook");
+        return false;
+    }
+    LOGI("RenderWare texture lookup hook installed for GTA SA Android v2.00");
+    return true;
+}
+
 static bool is_gtasa_android_200() {
     if (aml == nullptr) {
         LOGE("AML interface unavailable; cannot verify game build");
@@ -727,6 +868,8 @@ static void run_scan() {
     size_t mapped_png = 0;
     std::map<std::string, std::vector<std::string>> png_overrides;
     g_png_texture_registry.clear();
+    g_png_lookup_by_name.clear();
+    g_png_ambiguous_names.clear();
     g_png_texture_bytes = 0;
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
@@ -831,8 +974,10 @@ static void run_scan() {
          img_archives.size(), img_entries, addon_texture_candidates);
     LOGI("PNG scan: %zu structurally valid, %zu decoded RGBA8, %zu decode failure(s), %zu invalid container(s), %zu TXD/texture mapping candidate(s)",
          valid_png, decoded_png, decode_failed_png, invalid_png, mapped_png);
-    LOGI("PNG runtime cache: %zu texture(s), %zu/%zu bytes retained",
-         g_png_texture_registry.size(), g_png_texture_bytes, kMaxPngTextureCacheBytes);
+    build_texture_name_lookup();
+    LOGI("PNG runtime cache: %zu texture(s), %zu/%zu bytes retained; %zu unique lookup name(s), %zu ambiguous name(s)",
+         g_png_texture_registry.size(), g_png_texture_bytes, kMaxPngTextureCacheBytes,
+         g_png_lookup_by_name.size(), g_png_ambiguous_names.size());
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
     for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
@@ -843,12 +988,17 @@ static void run_scan() {
             for (const auto& path : entry.second) LOGW("  CANDIDATE: %s", path.c_str());
         }
     }
-    LOGW("PNG RGBA cache is ready; RenderWare lookup/upload hook is the next integration stage and is not active yet.");
+    LOGI("PNG RGBA cache prepared for lazy RenderWare texture creation; only unique texture names are eligible.");
 }
 } // namespace xyz
 
 ON_MOD_LOAD() {
     LOGI("Drezz XYZLoader AML plugin loaded");
-    xyz::is_gtasa_android_200();
+    const bool supported_build = xyz::is_gtasa_android_200();
     xyz::run_scan();
+    if (supported_build) {
+        if (!xyz::install_renderware_texture_lookup()) {
+            LOGW("PNG replacement remains disabled because the v2.00 RenderWare hook could not be installed");
+        }
+    }
 }
