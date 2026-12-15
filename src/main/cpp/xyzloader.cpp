@@ -491,7 +491,9 @@ static bool write_loader_config(const std::string& config_path,
         LOGE("Cannot write loader config: %s", temporary.c_str());
         return false;
     }
-    out << "[XYZLoader]\n"
+    out << "; Author: Drezz\n"
+        << "; Credit: ChatGPT Codex, GitHub\n\n"
+        << "[XYZLoader]\n"
         << "LoaderDirectory = " << config.mod_directory << "\n";
     out.close();
     if (!out.good()) {
@@ -1014,7 +1016,9 @@ static bool write_dynamic_mod_config(const std::string& config_path,
         LOGE("Cannot write mod switch list: %s", temporary.c_str());
         return false;
     }
-    out << "[WITHOUT FOLDER] = " << (previous.root_files_enabled ? "1" : "0") << "\n";
+    out << "; Author: Drezz\n"
+        << "; Credit: ChatGPT Codex, GitHub\n\n"
+        << "[WITHOUT FOLDER] = " << (previous.root_files_enabled ? "1" : "0") << "\n";
     for (const auto& asset : assets) {
         const std::string rel = normalize_relative(asset.relative);
         if (rel.find('/') != std::string::npos) continue;
