@@ -38,7 +38,8 @@ struct Config {
 };
 
 struct ModConfig {
-    std::map<std::string, bool> mods;
+    std::map<std::string, bool> folders;
+    std::map<std::string, bool> files;
 };
 
 struct Candidate {
@@ -407,57 +408,67 @@ static Config read_loader_config(const std::string& config_path) {
 
 // Read only one switch per top-level mod folder. Legacy nested sections are
 // collapsed to their top-level mod name during the one-time migration.
+// Parse folder switches and per-file switches. Example:
+// [Car/carpack] = 1
+// -mobil sport.dff = 0
 static ModConfig read_mod_config(const std::string& config_path) {
     ModConfig cfg;
     std::ifstream in(config_path);
     if (!in.good()) return cfg;
 
+    std::string section;
     std::string line;
     bool first_line = true;
     while (std::getline(in, line)) {
         if (first_line && line.size() >= 3 &&
             static_cast<unsigned char>(line[0]) == 0xEF &&
             static_cast<unsigned char>(line[1]) == 0xBB &&
-            static_cast<unsigned char>(line[2]) == 0xBF) {
-            line.erase(0, 3);
-        }
+            static_cast<unsigned char>(line[2]) == 0xBF) line.erase(0, 3);
         first_line = false;
         line = trim(line);
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
-        if (line.front() != '[') continue;
-
-        const auto close = line.find(']');
-        if (close == std::string::npos) continue;
-        const std::string section = normalize_relative(line.substr(1, close - 1));
-        if (section.empty() || section == "xyzloader" ||
-            section == "without folder" || section == "mod list") continue;
-
-        const std::string tail = trim(line.substr(close + 1));
-        if (tail.empty() || tail.front() != '=') continue;
-
-        const size_t slash = section.find('/');
-        const std::string mod_name = slash == std::string::npos
-            ? section : section.substr(0, slash);
-        if (mod_name.empty()) continue;
-
-        // An explicit top-level entry always wins. A nested legacy entry is
-        // used only when no top-level status has been seen for this mod.
-        const auto existing = cfg.mods.find(mod_name);
-        if (slash == std::string::npos || existing == cfg.mods.end()) {
-            cfg.mods[mod_name] = parse_enabled(tail.substr(1));
+        if (line.front() == '[') {
+            const auto close = line.find(']');
+            if (close == std::string::npos) { section.clear(); continue; }
+            section = normalize_relative(line.substr(1, close - 1));
+            const std::string tail = trim(line.substr(close + 1));
+            if (!section.empty() && !tail.empty() && tail.front() == '=') {
+                cfg.folders[section] = parse_enabled(tail.substr(1));
+            }
+            continue;
         }
+        const auto eq = line.find('=');
+        if (eq == std::string::npos || section.empty()) continue;
+        std::string key = trim(line.substr(0, eq));
+        if (key.empty() || key.front() != '-') continue;
+        key.erase(0, 1);
+        const std::string file = normalize_relative(section + "/" + key);
+        if (!file.empty()) cfg.files[file] = parse_enabled(line.substr(eq + 1));
     }
     return cfg;
 }
 
 static bool asset_enabled(const ModConfig& cfg, const std::string& relative_file) {
     const std::string relative = normalize_relative(relative_file);
-    const size_t slash = relative.find('/');
-    if (slash == std::string::npos) return true;
+    const auto file = cfg.files.find(relative);
+    if (file != cfg.files.end()) return file->second;
 
-    const std::string mod_name = relative.substr(0, slash);
-    const auto it = cfg.mods.find(mod_name);
-    return it == cfg.mods.end() ? true : it->second;
+    // The most specific matching folder switch takes precedence.
+    size_t best_length = 0;
+    bool enabled = true;
+    for (const auto& entry : cfg.folders) {
+        const std::string& folder = entry.first;
+        if (relative == folder ||
+            (relative.size() > folder.size() &&
+             relative.compare(0, folder.size(), folder) == 0 &&
+             relative[folder.size()] == '/')) {
+            if (folder.size() >= best_length) {
+                best_length = folder.size();
+                enabled = entry.second;
+            }
+        }
+    }
+    return enabled;
 }
 
 // Keep loader-wide settings in configs/DrezzXYZLoader.ini. Per-mod switches
@@ -657,6 +668,10 @@ static void scan_dir(const std::string& root, const std::string& path,
             continue;
         }
         if (!S_ISREG(entry_stat.st_mode)) continue;
+        if (relative.empty()) {
+            LOGI("ROOT FILE IGNORED (not a mod asset): %s", full.c_str());
+            continue;
+        }
         if (lower(name) == "mod.ini") {
             has_mod_ini = true;
             continue;
@@ -965,17 +980,23 @@ static bool write_dynamic_mod_config(const std::string& config_path,
                                       const std::set<std::string>& folders,
                                       const std::vector<Candidate>& assets,
                                       const ModConfig& previous) {
-    std::set<std::string> mods;
+    std::set<std::string> all_folders;
     for (const auto& folder : folders) {
         const std::string rel = normalize_relative(folder);
-        if (rel.empty()) continue;
-        const size_t slash = rel.find('/');
-        mods.insert(slash == std::string::npos ? rel : rel.substr(0, slash));
+        if (!rel.empty()) all_folders.insert(rel);
     }
     for (const auto& asset : assets) {
         const std::string rel = normalize_relative(asset.relative);
-        const size_t slash = rel.find('/');
-        if (slash != std::string::npos) mods.insert(rel.substr(0, slash));
+        const size_t slash = rel.find_last_of('/');
+        if (slash != std::string::npos) {
+            std::string parent = rel.substr(0, slash);
+            while (!parent.empty()) {
+                all_folders.insert(parent);
+                const size_t up = parent.find_last_of('/');
+                if (up == std::string::npos) break;
+                parent.resize(up);
+            }
+        }
     }
 
     const std::string temporary = config_path + ".tmp";
@@ -984,13 +1005,26 @@ static bool write_dynamic_mod_config(const std::string& config_path,
         LOGE("Cannot write mod switch list: %s", temporary.c_str());
         return false;
     }
+    out << "; Drezz XYZLoader folder and individual-file ON/OFF switches\n"
+        << "; 1/on = enabled, 0/off = disabled\n"
+        << "; A file entry overrides its parent folder entry.\n\n";
 
-    out << "; Drezz XYZLoader mod ON/OFF list\n"
-        << "; One entry controls the whole top-level mod folder under XYZLoader/\n\n";
-    for (const auto& mod : mods) {
-        const auto old = previous.mods.find(mod);
-        const bool enabled = old == previous.mods.end() ? true : old->second;
-        out << "[" << mod << "] = " << (enabled ? "on" : "off") << "\n";
+    for (const auto& folder : all_folders) {
+        const auto old_folder = previous.folders.find(folder);
+        const bool folder_enabled = old_folder == previous.folders.end()
+            ? true : old_folder->second;
+        out << "[" << folder << "] = " << (folder_enabled ? "1" : "0") << "\n";
+        for (const auto& asset : assets) {
+            const std::string rel = normalize_relative(asset.relative);
+            const size_t slash = rel.find_last_of('/');
+            if (slash == std::string::npos || rel.substr(0, slash) != folder) continue;
+            const std::string basename = asset.relative.substr(asset.relative.find_last_of('/') + 1);
+            const auto old_file = previous.files.find(rel);
+            if (old_file != previous.files.end()) {
+                out << "-" << basename << " = " << (old_file->second ? "1" : "0") << "\n";
+            }
+        }
+        out << "\n";
     }
 
     out.close();
@@ -1395,7 +1429,11 @@ ON_MOD_LOAD() {
     xyz::g_supported_game_build = xyz::is_gtasa_android_200();
     if (xyz::g_supported_game_build) xyz::probe_android_stream_symbols();
     xyz::run_scan();
-    if (xyz::g_supported_game_build) xyz::install_android_stream_hook();
+    // NvFOpen interception is temporarily disabled after reported launch FC.
+    // Keep the hook implementation available for a later ABI-verified test.
+    if (xyz::g_supported_game_build) {
+        xyz::modloader_log("STREAM HOOK | temporarily disabled for FC isolation; PNG listener remains active");
+    }
 
     // SAUtils is a hard dependency, so its interface should already be
     // registered before this mod's OnModLoad callback. Resolve it directly;
