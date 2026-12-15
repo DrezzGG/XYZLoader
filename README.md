@@ -10,7 +10,10 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 
 - Native library target: `libxyzloader32.so`
 - Target ABI: `armeabi-v7a` (32-bit ARM)
-- Config file: `DrezzXYZLoader.ini`
+- Config file: `<game directory>/configs/DrezzXYZLoader.ini`
+- The game directory is obtained from AML; no manual game-directory entry is required.
+- Loader location is configurable through `[XYZLoader]` / `LoaderDirectory`.
+- The loader folder name remains fixed as `XYZLoader`.
 - Automatic recursive scanning (always on; no config switches)
 - Folder ON/OFF rules
 - Individual file ON/OFF rules; a file rule overrides its folder rule
@@ -23,25 +26,37 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 ## Folder layout
 
 ```
-/storage/emulated/0/XYZLoader/
-├── DrezzXYZLoader.ini
-├── pain/
-│   ├── pain.dff
-│   └── pain.txd
-├── carpack/
-│   └── car/
-│       └── bmw.dff
-└── standalone.dff
+<game directory>/
+└── configs/
+    └── DrezzXYZLoader.ini
+
+/storage/emulated/0/
+└── XYZLoader/
+    ├── pain/
+    │   ├── pain.dff
+    │   └── pain.txd
+    ├── carpack/
+    │   └── car/
+    │       └── bmw.dff
+    └── standalone.dff
 ```
 
 ## Configuration example
 
-Copy `DrezzXYZLoader.ini.example` to `/storage/emulated/0/XYZLoader/DrezzXYZLoader.ini`. The names `pain`, `carpack/car`, `bmw.dff`, and `standalone.dff` below are placeholders demonstrating syntax only; the scanner discovers the actual folders and supported files present in the selected directory.
+The plugin creates the config file automatically at `<game directory>/configs/DrezzXYZLoader.ini`. AML supplies the active game's files directory, so the user does not need to enter the game directory manually.
 
 ```ini
 ; Drezz XYZLoader
 ; Author : Drezz
 ; Credit   : ChatGPT Codex
+
+[XYZLoader]
+LoaderDirectory = /storage/emulated/0/XYZLoader
+
+{Mod List}
+
+[Without folder] = 1
+-standalone.dff = 1
 
 [pain] = 1
 -pain.dff = 1
@@ -49,12 +64,11 @@ Copy `DrezzXYZLoader.ini.example` to `/storage/emulated/0/XYZLoader/DrezzXYZLoad
 
 [carpack/car] = 1
 -bmw.dff = 1
-
-[Without folder] = 1
--standalone.dff = 1
 ```
 
-Auto Scan and Recursive Scan are built in and are not config options. Set `ModDirectory = /your/path` only when using a different root folder.
+`LoaderDirectory` sets the parent path for the loader. The loader appends the fixed folder name `XYZLoader` when needed. Folder and file entries are generated dynamically from installed assets; example names above are placeholders only.
+
+Auto Scan and Recursive Scan are built in and are not config options.
 
 ## Build
 
