@@ -588,6 +588,15 @@ static void* hook_nv_fopen(const char* filename, const char* mode,
 
 static bool install_android_stream_hook() {
     if (g_stream_hook_installed) return true;
+
+    // Do not patch the game's file-open function when there are no enabled
+    // mod files to replace. This keeps a clean/empty loader install from
+    // changing the game's file-stream path unnecessarily.
+    if (g_stream_replacements.empty()) {
+        modloader_log("STREAM HOOK | skipped: no enabled mod files in stream index");
+        return false;
+    }
+
     if (!g_supported_game_build || aml == nullptr ||
         g_gtasa_handle == nullptr || g_nv_fopen_address == 0) {
         modloader_log("STREAM HOOK | not installed: unsupported build or NvFOpen symbol missing");
