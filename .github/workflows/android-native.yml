@@ -5,21 +5,26 @@ on:
     branches: [v1-foundation]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install NDK and CMake
-        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Install Android NDK and CMake
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
       - name: Configure native build
         run: |
           cmake -S . -B build \
@@ -27,10 +32,16 @@ jobs:
             -DANDROID_ABI=armeabi-v7a \
             -DANDROID_PLATFORM=android-21 \
             -DCMAKE_BUILD_TYPE=Release
+
       - name: Compile
         run: cmake --build build --config Release --parallel 2
+
       - name: Verify shared library
-        run: test -f build/libxyzloader32.so
+        run: |
+          test -f build/libxyzloader32.so
+          file build/libxyzloader32.so
+          readelf -h build/libxyzloader32.so | grep -E 'Class:|Machine:'
+
       - name: Upload native library
         uses: actions/upload-artifact@v4
         with:
