@@ -67,7 +67,7 @@ static std::mutex g_modloader_log_mutex;
 static void modloader_log(const std::string& message) {
     std::lock_guard<std::mutex> lock(g_modloader_log_mutex);
     if (!g_modloader_log.is_open()) return;
-    g_modloader_log << message << '\\n';
+    g_modloader_log << message << '\n';
     g_modloader_log.flush();
 }
 
@@ -77,10 +77,10 @@ static void open_modloader_log(const std::string& root) {
     g_modloader_log.close();
     g_modloader_log.open(path, std::ios::out | std::ios::trunc);
     if (g_modloader_log.good()) {
-        g_modloader_log << "DrezzXYZLoader runtime replacement log\\n"
-                        << "Loader directory: " << root << "\\n"
-                        << "Format: STATUS | source file -> game texture target\\n"
-                        << "------------------------------------------------------------\\n";
+        g_modloader_log << "DrezzXYZLoader runtime replacement log\n"
+                        << "Loader directory: " << root << "\n"
+                        << "Format: STATUS | source file -> game texture target\n"
+                        << "------------------------------------------------------------\n";
         g_modloader_log.flush();
         LOGI("ModLoader mapping log: %s", path.c_str());
     } else {
