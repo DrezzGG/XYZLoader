@@ -12,6 +12,7 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 - Target ABI: `armeabi-v7a` (32-bit ARM)
 - Config file: `<game directory>/configs/DrezzXYZLoader.ini`
 - The game directory is obtained from AML; no manual game-directory entry is required.
+- Startup checks the `libGTASA.so` build marker and recognizes GTA SA Android v2.00 (32-bit); version-specific runtime hooks are disabled for unrecognized builds.
 - Loader location is configurable through `[XYZLoader]` / `LoaderDirectory`.
 - The loader folder name remains fixed as `XYZLoader`.
 - Automatic recursive scanning (always on; no config switches)
