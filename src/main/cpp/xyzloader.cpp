@@ -35,8 +35,10 @@ NEEDGAME(com.rockstargames.gtasa)
 namespace xyz {
 struct Config {
     std::string mod_directory = "/storage/emulated/0/XYZLoader";
-    std::map<std::string, bool> folders;
-    std::map<std::string, bool> files;
+};
+
+struct ModConfig {
+    std::map<std::string, bool> mods;
 };
 
 struct Candidate {
@@ -359,11 +361,11 @@ static const char* asset_kind_name(AssetKind kind) {
     }
 }
 
-static Config read_config(const std::string& config_path) {
+static Config read_loader_config(const std::string& config_path) {
     Config cfg;
     std::ifstream in(config_path);
     if (!in.good()) {
-        LOGW("DrezzXYZLoader.ini not found; using default directory and all mods enabled");
+        LOGI("DrezzXYZLoader.ini not found; using default loader directory");
         return cfg;
     }
 
@@ -381,83 +383,109 @@ static Config read_config(const std::string& config_path) {
         line = trim(line);
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
 
-
         if (line.front() == '[') {
             const auto close = line.find(']');
             if (close == std::string::npos) {
-                LOGW("Ignoring malformed config section: %s", line.c_str());
                 section.clear();
                 continue;
             }
-            section = trim(line.substr(1, close - 1));
-            const auto tail = trim(line.substr(close + 1));
-            if (!tail.empty() && tail.front() == '=') {
-                const std::string key = normalize_relative(section);
-                if (!key.empty()) cfg.folders[key] = parse_enabled(tail.substr(1));
-            }
+            section = lower(trim(line.substr(1, close - 1)));
             continue;
         }
 
         const auto eq = line.find('=');
         if (eq == std::string::npos) continue;
-        const std::string key = trim(line.substr(0, eq));
+        const std::string key = lower(trim(line.substr(0, eq)));
         const std::string value = trim(line.substr(eq + 1));
-        if (lower(section) == "xyzloader" && lower(key) == "loaderdirectory") {
+        if ((section == "xyzloader" && key == "loaderdirectory") ||
+            ((section.empty() || section == "xyzloader") && key == "moddirectory")) {
             if (!value.empty()) cfg.mod_directory = value;
-            continue;
-        }
-        if (lower(key) == "moddirectory") { // Legacy config compatibility.
-            if (!value.empty()) cfg.mod_directory = value;
-            continue;
-        }
-
-        if (!key.empty() && key.front() == '-') {
-            const std::string filename = lower(trim(key.substr(1)));
-            if (filename.empty()) continue;
-            const std::string folder = lower(section) == "without folder"
-                ? std::string() : normalize_relative(section);
-            const std::string rule_key = folder.empty()
-                ? filename : folder + "/" + filename;
-            cfg.files[rule_key] = parse_enabled(value);
         }
     }
     return cfg;
 }
 
-static bool folder_enabled_for(const Config& cfg, const std::string& relative_folder) {
-    bool enabled = true;
-    std::string current;
-    size_t start = 0;
-    while (start < relative_folder.size()) {
-        const size_t slash = relative_folder.find('/', start);
-        const std::string part = relative_folder.substr(
-            start, slash == std::string::npos ? std::string::npos : slash - start);
-        if (!current.empty()) current += "/";
-        current += part;
-        const auto it = cfg.folders.find(current);
-        if (it != cfg.folders.end()) enabled = it->second;
-        if (slash == std::string::npos) break;
-        start = slash + 1;
+// Read only one switch per top-level mod folder. Legacy nested sections are
+// collapsed to their top-level mod name during the one-time migration.
+static ModConfig read_mod_config(const std::string& config_path) {
+    ModConfig cfg;
+    std::ifstream in(config_path);
+    if (!in.good()) return cfg;
+
+    std::string line;
+    bool first_line = true;
+    while (std::getline(in, line)) {
+        if (first_line && line.size() >= 3 &&
+            static_cast<unsigned char>(line[0]) == 0xEF &&
+            static_cast<unsigned char>(line[1]) == 0xBB &&
+            static_cast<unsigned char>(line[2]) == 0xBF) {
+            line.erase(0, 3);
+        }
+        first_line = false;
+        line = trim(line);
+        if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+        if (line.front() != '[') continue;
+
+        const auto close = line.find(']');
+        if (close == std::string::npos) continue;
+        const std::string section = normalize_relative(line.substr(1, close - 1));
+        if (section.empty() || section == "xyzloader" ||
+            section == "without folder" || section == "mod list") continue;
+
+        const std::string tail = trim(line.substr(close + 1));
+        if (tail.empty() || tail.front() != '=') continue;
+
+        const size_t slash = section.find('/');
+        const std::string mod_name = slash == std::string::npos
+            ? section : section.substr(0, slash);
+        if (mod_name.empty()) continue;
+
+        // An explicit top-level entry always wins. A nested legacy entry is
+        // used only when no top-level status has been seen for this mod.
+        const auto existing = cfg.mods.find(mod_name);
+        if (slash == std::string::npos || existing == cfg.mods.end()) {
+            cfg.mods[mod_name] = parse_enabled(tail.substr(1));
+        }
     }
-    return enabled;
+    return cfg;
 }
 
-static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
-    const auto slash = relative_file.find_last_of('/');
-    const std::string folder = slash == std::string::npos
-        ? std::string() : relative_file.substr(0, slash);
-    const std::string filename = slash == std::string::npos
-        ? relative_file : relative_file.substr(slash + 1);
+static bool asset_enabled(const ModConfig& cfg, const std::string& relative_file) {
+    const std::string relative = normalize_relative(relative_file);
+    const size_t slash = relative.find('/');
+    if (slash == std::string::npos) return true;
 
-    const std::string file_key = folder.empty()
-        ? filename : folder + "/" + filename;
-    const auto file_rule = cfg.files.find(file_key);
-    if (file_rule != cfg.files.end()) return file_rule->second;
-    if (folder.empty()) {
-        const auto root_rule = cfg.folders.find("without folder");
-        return root_rule == cfg.folders.end() ? true : root_rule->second;
+    const std::string mod_name = relative.substr(0, slash);
+    const auto it = cfg.mods.find(mod_name);
+    return it == cfg.mods.end() ? true : it->second;
+}
+
+// Keep loader-wide settings in configs/DrezzXYZLoader.ini. Per-mod switches
+// are intentionally written only to <XYZLoader>/modloader.ini.
+static bool write_loader_config(const std::string& config_path,
+                                const Config& config) {
+    const std::string temporary = config_path + ".tmp";
+    std::ofstream out(temporary, std::ios::trunc);
+    if (!out.good()) {
+        LOGE("Cannot write loader config: %s", temporary.c_str());
+        return false;
     }
-    return folder_enabled_for(cfg, folder);
+    out << "; Drezz XYZLoader settings only\n"
+        << "; Per-mod ON/OFF switches are stored in XYZLoader/modloader.ini\n\n"
+        << "[XYZLoader]\n"
+        << "LoaderDirectory = " << config.mod_directory << "\n";
+    out.close();
+    if (!out.good()) {
+        std::remove(temporary.c_str());
+        LOGE("Failed while writing loader config");
+        return false;
+    }
+    if (std::rename(temporary.c_str(), config_path.c_str()) != 0) {
+        std::remove(temporary.c_str());
+        LOGE("Could not replace loader config; preserving existing file");
+        return false;
+    }
+    return true;
 }
 
 // Index every suffix of each enabled mod path. A mod folder such as
@@ -918,91 +946,50 @@ static bool has_matching_texture(const Candidate& dff,
     return img_index.find(stem + ".txd") != img_index.end();
 }
 
-static void write_dynamic_config(const std::string& config_path,
-                                const std::set<std::string>& /*folders*/,
-                                const std::vector<Candidate>& assets,
-                                const Config& previous) {
+static void write_dynamic_mod_config(const std::string& config_path,
+                                      const std::set<std::string>& folders,
+                                      const std::vector<Candidate>& assets,
+                                      const ModConfig& previous) {
+    std::set<std::string> mods;
+    for (const auto& folder : folders) {
+        const std::string rel = normalize_relative(folder);
+        if (rel.empty()) continue;
+        const size_t slash = rel.find('/');
+        mods.insert(slash == std::string::npos ? rel : rel.substr(0, slash));
+    }
+    for (const auto& asset : assets) {
+        const std::string rel = normalize_relative(asset.relative);
+        const size_t slash = rel.find('/');
+        if (slash != std::string::npos) mods.insert(rel.substr(0, slash));
+    }
+
     const std::string temporary = config_path + ".tmp";
     std::ofstream out(temporary, std::ios::trunc);
     if (!out.good()) {
-        LOGE("Cannot write config: %s", temporary.c_str());
+        LOGE("Cannot write mod switch list: %s", temporary.c_str());
         return;
     }
 
-    out << "; Drezz XYZLoader\n"
-        << "; Author : Drezz\n"
-        << "; Credit   : ChatGPT Codex\n\n"
-        << "[XYZLoader]\n"
-        << "LoaderDirectory = " << previous.mod_directory << "\n\n";
-
-    std::map<std::string, std::vector<std::string>> grouped;
-    std::vector<std::string> root_files;
-    std::set<std::string> used_folders;
-    for (const auto& asset : assets) {
-        const std::string rel = normalize_relative(asset.relative);
-        const size_t slash = rel.find_last_of('/');
-        if (slash == std::string::npos) {
-            root_files.push_back(asset.relative);
-            continue;
-        }
-        grouped[rel.substr(0, slash)].push_back(asset.relative.substr(slash + 1));
-
-        // Include only folders that contain an asset or are ancestors of one.
-        std::string parent = rel.substr(0, slash);
-        while (!parent.empty()) {
-            used_folders.insert(parent);
-            const size_t parent_slash = parent.find_last_of('/');
-            if (parent_slash == std::string::npos) break;
-            parent.resize(parent_slash);
-        }
-    }
-
-    if (!root_files.empty()) {
-        const auto old_root = previous.folders.find("without folder");
-        out << "[Without folder] = "
-            << (old_root != previous.folders.end() ? (old_root->second ? 1 : 0) : 1)
-            << "\n";
-        std::sort(root_files.begin(), root_files.end(),
-            [](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
-        for (const auto& filename : root_files) {
-            const std::string key = normalize_relative(filename);
-            const auto old = previous.files.find(key);
-            out << "-" << filename << " = "
-                << (old != previous.files.end() ? (old->second ? 1 : 0) : 1) << "\n";
-        }
-        out << "\n";
-    }
-
-    for (const auto& folder : used_folders) {
-        const auto old_folder = previous.folders.find(folder);
-        out << "[" << folder << "] = "
-            << (old_folder != previous.folders.end() ? (old_folder->second ? 1 : 0) : 1)
-            << "\n";
-        auto files = grouped[folder];
-        std::sort(files.begin(), files.end(),
-            [](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
-        for (const auto& filename : files) {
-            const std::string key = folder + "/" + lower(filename);
-            const auto old_file = previous.files.find(key);
-            out << "-" << filename << " = "
-                << (old_file != previous.files.end() ? (old_file->second ? 1 : 0) : 1)
-                << "\n";
-        }
-        out << "\n";
+    out << "; Drezz XYZLoader mod ON/OFF list\n"
+        << "; One entry controls the whole mod folder under /modloader/\n\n";
+    for (const auto& mod : mods) {
+        const auto old = previous.mods.find(mod);
+        const bool enabled = old == previous.mods.end() ? true : old->second;
+        out << "[" << mod << "] = " << (enabled ? "on" : "off") << "\n";
     }
 
     out.close();
     if (!out.good()) {
         std::remove(temporary.c_str());
-        LOGE("Failed while writing config file");
+        LOGE("Failed while writing mod switch list");
         return;
     }
     if (std::rename(temporary.c_str(), config_path.c_str()) != 0) {
-        LOGE("Could not replace config file; keeping previous config");
+        LOGE("Could not replace mod switch list; keeping previous config");
         std::remove(temporary.c_str());
         return;
     }
-    LOGI("Dynamic config refreshed: %s", config_path.c_str());
+    LOGI("Mod switch list refreshed: %s", config_path.c_str());
 }
 // Build a global texture-name lookup only for names that resolve to one TXD target.
 // The SAUtils callback provides the texture name, not the source dictionary, so
@@ -1142,37 +1129,39 @@ static void run_scan() {
     const std::string game_directory = game_path;
     g_game_directory = game_directory;
     const std::string default_root = "/storage/emulated/0/XYZLoader";
-    const std::string config_path = default_root + "/modloader.ini";
-    const std::string legacy_config_path =
+    const std::string loader_config_path =
         game_directory + "/configs/DrezzXYZLoader.ini";
-
-    Config cfg;
-    std::ifstream current_config(config_path);
-    if (current_config.good()) {
-        current_config.close();
-        cfg = read_config(config_path);
-    } else {
-        // Import old per-mod settings once when migrating to the new layout.
-        std::ifstream legacy_config(legacy_config_path);
-        if (legacy_config.good()) {
-            legacy_config.close();
-            cfg = read_config(legacy_config_path);
-            modloader_log("MIGRATION | imported legacy per-mod ON/OFF settings");
-            if (std::remove(legacy_config_path.c_str()) == 0) {
-                modloader_log("MIGRATION | removed obsolete configs/DrezzXYZLoader.ini");
-            } else {
-                modloader_log("MIGRATION | could not remove obsolete legacy config");
-            }
-        }
-    }
+    Config loader_cfg = read_loader_config(loader_config_path);
 
     const std::string selected_root =
-        fixed_loader_directory(cfg.mod_directory, default_root);
+        fixed_loader_directory(loader_cfg.mod_directory, default_root);
     if (!ensure_directory_tree(selected_root)) {
         LOGE("Cannot initialize selected XYZLoader directory: %s",
              selected_root.c_str());
         return;
     }
+
+    const std::string config_path = selected_root + "/modloader.ini";
+    ModConfig mod_cfg;
+    std::ifstream current_mod_config(config_path);
+    if (current_mod_config.good()) {
+        current_mod_config.close();
+        mod_cfg = read_mod_config(config_path);
+    } else {
+        // Import old mod switches once, but keep DrezzXYZLoader.ini in place.
+        mod_cfg = read_mod_config(loader_config_path);
+        LOGI("No modloader.ini found; importing legacy mod switches from DrezzXYZLoader.ini");
+    }
+
+    const std::string loader_config_directory = game_directory + "/configs";
+    if (ensure_directory_tree(loader_config_directory)) {
+        if (!write_loader_config(loader_config_path, loader_cfg)) {
+            LOGW("Loader config cleanup failed; mod scanning will continue");
+        }
+    } else {
+        LOGW("Cannot access configs directory; preserving existing DrezzXYZLoader.ini");
+    }
+
     const std::string mods_directory = selected_root + "/modloader";
     g_mods_directory = mods_directory;
     if (!ensure_directory_tree(mods_directory)) {
@@ -1180,10 +1169,10 @@ static void run_scan() {
         return;
     }
 
-    cfg.mod_directory = selected_root;
     open_modloader_log(selected_root);
     modloader_log("SCAN | beginning mod folder scan");
-    modloader_log("CONFIG | " + config_path);
+    modloader_log("LOADER CONFIG | " + loader_config_path);
+    modloader_log("MOD SWITCH CONFIG | " + config_path);
     modloader_log("MOD DIRECTORY | " + mods_directory);
 
     std::vector<Candidate> discovered;
@@ -1202,9 +1191,8 @@ static void run_scan() {
     size_t img_entries = 0;
     scan_img_archives(game_directory, img_index, img_archives, img_entries);
 
-    write_dynamic_config(config_path, folders, discovered, cfg);
-    cfg = read_config(config_path);
-    cfg.mod_directory = selected_root;
+    write_dynamic_mod_config(config_path, folders, discovered, mod_cfg);
+    mod_cfg = read_mod_config(config_path);
 
     std::vector<Candidate> enabled;
     std::vector<Candidate> disabled;
@@ -1219,7 +1207,7 @@ static void run_scan() {
     g_png_ambiguous_names.clear();
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
-        const bool is_enabled = asset_enabled(cfg, relative);
+        const bool is_enabled = asset_enabled(mod_cfg, relative);
         const std::string ext = lower(item.relative.substr(
             item.relative.find_last_of('.') == std::string::npos
                 ? item.relative.size() : item.relative.find_last_of('.')));
