@@ -74,6 +74,7 @@ static NvFOpenFn g_original_nv_fopen = nullptr;
 static uintptr_t g_nv_fopen_address = 0;
 static bool g_stream_hook_installed = false;
 static std::string g_mods_directory;
+static std::string g_game_directory;
 static std::map<std::string, std::vector<std::string>> g_stream_replacements;
 static size_t g_stream_open_hits = 0;
 using RwRasterCreateFn = void* (*)(int, int, int, int);
@@ -1115,8 +1116,6 @@ static bool is_gtasa_android_200() {
     LOGW("Unsupported or unrecognized libGTASA.so build marker: 0x%08X; version-specific hooks disabled", marker);
     return false;
 }
-
-static std::string g_game_directory;
 
 static void run_scan() {
     // AML's root path is /Android/data/<package>/ (without /files).
