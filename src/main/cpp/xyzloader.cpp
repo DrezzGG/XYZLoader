@@ -585,6 +585,16 @@ static void* hook_nv_fopen(const char* filename, const char* mode,
                                 std::strchr(mode, '+') == nullptr;
     if (filename != nullptr && g_stream_hook_installed && read_only_mode) {
         const std::string requested(filename);
+        const std::string normalized_request = normalize_game_request(filename);
+        const size_t request_dot = normalized_request.find_last_of('.');
+        const std::string request_ext = request_dot == std::string::npos
+            ? std::string() : normalized_request.substr(request_dot);
+        // This first runtime activation is deliberately limited to model and
+        // texture-dictionary streams; other asset classes remain catalogued
+        // but are not redirected until their own compatibility is verified.
+        if (request_ext != ".dff" && request_ext != ".txd") {
+            return g_original_nv_fopen(filename, mode, from_apk, unknown_flag);
+        }
         const std::string mods_root = lower(g_mods_directory);
         if (lower(requested).compare(0, mods_root.size(), mods_root) != 0) {
             const std::string* replacement = find_stream_replacement(filename);
@@ -1463,10 +1473,10 @@ ON_MOD_LOAD() {
     xyz::g_supported_game_build = xyz::is_gtasa_android_200();
     if (xyz::g_supported_game_build) xyz::probe_android_stream_symbols();
     xyz::run_scan();
-    // NvFOpen interception is temporarily disabled after reported launch FC.
-    // Keep the hook implementation available for a later ABI-verified test.
+    // Enable the verified NvFOpen symbol hook for DFF/TXD only. The hook
+    // resolves suffixes from both XYZLoader root files and nested mod folders.
     if (xyz::g_supported_game_build) {
-        xyz::modloader_log("STREAM HOOK | temporarily disabled for FC isolation; PNG listener remains active");
+        xyz::install_android_stream_hook();
     }
 
     // SAUtils is a hard dependency, so its interface should already be
