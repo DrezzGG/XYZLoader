@@ -95,11 +95,6 @@ static std::string fixed_loader_directory(std::string path,
     return path;
 }
 
-    struct stat st {};
-    return lstat(path.c_str(), &st) == 0 &&
-           !S_ISLNK(st.st_mode) && S_ISDIR(st.st_mode);
-}
-
 static bool supported_asset(const std::string& name) {
     const auto dot = name.find_last_of('.');
     if (dot == std::string::npos) return false;
