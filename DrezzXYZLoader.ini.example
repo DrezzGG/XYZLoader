@@ -1,26 +1,7 @@
-; Drezz XYZLoader
-; Author : Drezz
-; Credit   : ChatGPT Codex
+; Drezz XYZLoader - loader-wide settings only
+; This file does not contain mod ON/OFF entries.
+; Mod switches are stored separately in /storage/emulated/0/XYZLoader/modloader.ini.
 
 [XYZLoader]
-; LoaderDirectory is the parent path; XYZLoader remains the fixed folder name.
-; Example below resolves to /storage/emulated/0/XYZLoader
+; The loader folder stays outside /modloader/.
 LoaderDirectory = /storage/emulated/0/XYZLoader
-
-{Mod List}
-
-; Auto Scan and Recursive Scan are built in and always enabled.
-; Folder rules: [folder/path] = 1 or 0.
-; File rules: -filename.ext = 1 or 0.
-; A file rule overrides its folder rule.
-; These names are placeholders only; installed mods are discovered automatically.
-
-[Without folder] = 1
--standalone.dff = 1
-
-[pain] = 1
--pain.dff = 1
--pain.txd = 1
-
-[carpack/car] = 1
--bmw.dff = 1
