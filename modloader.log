@@ -1,0 +1,683 @@
+DrezzXYZLoader runtime replacement log
+Loader directory: /storage/emulated/0/XYZLoader
+Format: STATUS | source file -> game texture target
+------------------------------------------------------------
+SCAN | beginning mod folder scan
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar00.png -> texture:radar00 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar01.png -> texture:radar01 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar02.png -> texture:radar02 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar03.png -> texture:radar03 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar04.png -> texture:radar04 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar05.png -> texture:radar05 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar06.png -> texture:radar06 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar07.png -> texture:radar07 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar08.png -> texture:radar08 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar09.png -> texture:radar09 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar10.png -> texture:radar10 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar100.png -> texture:radar100 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar101.png -> texture:radar101 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar102.png -> texture:radar102 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar103.png -> texture:radar103 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar104.png -> texture:radar104 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar105.png -> texture:radar105 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar106.png -> texture:radar106 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar107.png -> texture:radar107 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar108.png -> texture:radar108 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar109.png -> texture:radar109 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar11.png -> texture:radar11 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar110.png -> texture:radar110 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar111.png -> texture:radar111 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar112.png -> texture:radar112 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar113.png -> texture:radar113 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar114.png -> texture:radar114 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar115.png -> texture:radar115 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar116.png -> texture:radar116 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar117.png -> texture:radar117 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar118.png -> texture:radar118 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar119.png -> texture:radar119 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar12.png -> texture:radar12 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar120.png -> texture:radar120 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar121.png -> texture:radar121 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar122.png -> texture:radar122 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar123.png -> texture:radar123 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar124.png -> texture:radar124 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar125.png -> texture:radar125 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar126.png -> texture:radar126 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar127.png -> texture:radar127 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar128.png -> texture:radar128 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar129.png -> texture:radar129 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar13.png -> texture:radar13 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar130.png -> texture:radar130 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar131.png -> texture:radar131 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar132.png -> texture:radar132 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar133.png -> texture:radar133 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar134.png -> texture:radar134 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar135.png -> texture:radar135 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar136.png -> texture:radar136 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar137.png -> texture:radar137 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar138.png -> texture:radar138 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar139.png -> texture:radar139 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar14.png -> texture:radar14 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar140.png -> texture:radar140 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar141.png -> texture:radar141 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar142.png -> texture:radar142 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar143.png -> texture:radar143 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar15.png -> texture:radar15 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar16.png -> texture:radar16 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar17.png -> texture:radar17 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar18.png -> texture:radar18 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar19.png -> texture:radar19 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar20.png -> texture:radar20 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar21.png -> texture:radar21 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar22.png -> texture:radar22 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar23.png -> texture:radar23 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar24.png -> texture:radar24 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar25.png -> texture:radar25 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar26.png -> texture:radar26 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar27.png -> texture:radar27 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar28.png -> texture:radar28 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar29.png -> texture:radar29 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar30.png -> texture:radar30 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar31.png -> texture:radar31 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar32.png -> texture:radar32 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar33.png -> texture:radar33 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar34.png -> texture:radar34 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar35.png -> texture:radar35 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar36.png -> texture:radar36 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar37.png -> texture:radar37 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar38.png -> texture:radar38 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar39.png -> texture:radar39 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar40.png -> texture:radar40 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar41.png -> texture:radar41 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar42.png -> texture:radar42 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar43.png -> texture:radar43 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar44.png -> texture:radar44 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar45.png -> texture:radar45 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar46.png -> texture:radar46 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar47.png -> texture:radar47 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar48.png -> texture:radar48 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar49.png -> texture:radar49 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar50.png -> texture:radar50 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar51.png -> texture:radar51 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar52.png -> texture:radar52 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar53.png -> texture:radar53 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar54.png -> texture:radar54 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar55.png -> texture:radar55 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar56.png -> texture:radar56 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar57.png -> texture:radar57 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar58.png -> texture:radar58 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar59.png -> texture:radar59 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar60.png -> texture:radar60 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar61.png -> texture:radar61 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar62.png -> texture:radar62 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar63.png -> texture:radar63 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar64.png -> texture:radar64 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar65.png -> texture:radar65 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar66.png -> texture:radar66 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar67.png -> texture:radar67 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar68.png -> texture:radar68 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar69.png -> texture:radar69 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar70.png -> texture:radar70 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar71.png -> texture:radar71 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar72.png -> texture:radar72 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar73.png -> texture:radar73 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar74.png -> texture:radar74 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar75.png -> texture:radar75 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar76.png -> texture:radar76 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar77.png -> texture:radar77 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar78.png -> texture:radar78 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar79.png -> texture:radar79 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar80.png -> texture:radar80 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar81.png -> texture:radar81 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar82.png -> texture:radar82 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar83.png -> texture:radar83 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar84.png -> texture:radar84 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar85.png -> texture:radar85 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar86.png -> texture:radar86 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar87.png -> texture:radar87 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar88.png -> texture:radar88 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar89.png -> texture:radar89 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar90.png -> texture:radar90 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar91.png -> texture:radar91 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar92.png -> texture:radar92 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar93.png -> texture:radar93 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar94.png -> texture:radar94 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar95.png -> texture:radar95 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar96.png -> texture:radar96 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar97.png -> texture:radar97 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar98.png -> texture:radar98 (TXD hint: gta3) [256x256]
+REGISTERED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar99.png -> texture:radar99 (TXD hint: gta3) [256x256]
+SUMMARY | registered PNG texture targets: 144
+SUMMARY | scan complete; runtime replacement outcomes will be appended below.
+STATE | SAUtils interface: WAITING
+STATE | game build: SUPPORTED
+STATE | SAUtils interface: AVAILABLE (GetInterface)
+HOOK | SAUtils texture lookup listener registered
+LOOKUP | game requested texture:font2
+NO MATCH | game texture:font2
+LOOKUP | game requested texture:font1
+NO MATCH | game texture:font1
+LOOKUP | game requested texture:up
+NO MATCH | game texture:up
+LOOKUP | game requested texture:down
+NO MATCH | game texture:down
+LOOKUP | game requested texture:left
+NO MATCH | game texture:left
+LOOKUP | game requested texture:right
+NO MATCH | game texture:right
+LOOKUP | game requested texture:fist
+NO MATCH | game texture:fist
+LOOKUP | game requested texture:sitem16
+NO MATCH | game texture:sitem16
+LOOKUP | game requested texture:siterocket
+NO MATCH | game texture:siterocket
+LOOKUP | game requested texture:radardisc
+NO MATCH | game texture:radardisc
+LOOKUP | game requested texture:radarringplane
+NO MATCH | game texture:radarringplane
+LOOKUP | game requested texture:skipicon
+NO MATCH | game texture:skipicon
+LOOKUP | game requested texture:menu_bgmap
+NO MATCH | game texture:menu_bgmap
+LOOKUP | game requested texture:menu_sliderempty
+NO MATCH | game texture:menu_sliderempty
+LOOKUP | game requested texture:menu_sliderfull
+NO MATCH | game texture:menu_sliderfull
+LOOKUP | game requested texture:menu_slidernub
+NO MATCH | game texture:menu_slidernub
+LOOKUP | game requested texture:menu_adjback
+NO MATCH | game texture:menu_adjback
+LOOKUP | game requested texture:menu_adjback2
+NO MATCH | game texture:menu_adjback2
+LOOKUP | game requested texture:menu_selector
+NO MATCH | game texture:menu_selector
+LOOKUP | game requested texture:menu_mainpresents
+NO MATCH | game texture:menu_mainpresents
+LOOKUP | game requested texture:menu_main4
+NO MATCH | game texture:menu_main4
+LOOKUP | game requested texture:menu_main4
+NO MATCH | game texture:menu_main4
+LOOKUP | game requested texture:menu_main2
+NO MATCH | game texture:menu_main2
+LOOKUP | game requested texture:menu_mainresume
+NO MATCH | game texture:menu_mainresume
+LOOKUP | game requested texture:menu_mainplay
+NO MATCH | game texture:menu_mainplay
+LOOKUP | game requested texture:menu_mainsettings
+NO MATCH | game texture:menu_mainsettings
+LOOKUP | game requested texture:menu_selector
+NO MATCH | game texture:menu_selector
+LOOKUP | game requested texture:menu_char6
+NO MATCH | game texture:menu_char6
+LOOKUP | game requested texture:menu_char2
+NO MATCH | game texture:menu_char2
+LOOKUP | game requested texture:brake
+NO MATCH | game texture:brake
+LOOKUP | game requested texture:handbrake
+NO MATCH | game texture:handbrake
+LOOKUP | game requested texture:hud_car
+NO MATCH | game texture:hud_car
+LOOKUP | game requested texture:hud_arrow
+NO MATCH | game texture:hud_arrow
+LOOKUP | game requested texture:punch
+NO MATCH | game texture:punch
+LOOKUP | game requested texture:horn
+NO MATCH | game texture:horn
+LOOKUP | game requested texture:hud_cellphone
+NO MATCH | game texture:hud_cellphone
+LOOKUP | game requested texture:gift
+NO MATCH | game texture:gift
+LOOKUP | game requested texture:kiss
+NO MATCH | game texture:kiss
+LOOKUP | game requested texture:shoot
+NO MATCH | game texture:shoot
+LOOKUP | game requested texture:cam-toggle
+NO MATCH | game texture:cam-toggle
+LOOKUP | game requested texture:leftshoot
+NO MATCH | game texture:leftshoot
+LOOKUP | game requested texture:shoot
+NO MATCH | game texture:shoot
+LOOKUP | game requested texture:fadeinbox
+NO MATCH | game texture:fadeinbox
+LOOKUP | game requested texture:lock
+NO MATCH | game texture:lock
+LOOKUP | game requested texture:menu_up
+NO MATCH | game texture:menu_up
+LOOKUP | game requested texture:crane_release
+NO MATCH | game texture:crane_release
+LOOKUP | game requested texture:drop_item
+NO MATCH | game texture:drop_item
+LOOKUP | game requested texture:shoot
+NO MATCH | game texture:shoot
+LOOKUP | game requested texture:shoot
+NO MATCH | game texture:shoot
+LOOKUP | game requested texture:hud_lockon
+NO MATCH | game texture:hud_lockon
+LOOKUP | game requested texture:hud_lockon
+NO MATCH | game texture:hud_lockon
+LOOKUP | game requested texture:shoot
+NO MATCH | game texture:shoot
+LOOKUP | game requested texture:hud_detonator
+NO MATCH | game texture:hud_detonator
+LOOKUP | game requested texture:hud_rockets
+NO MATCH | game texture:hud_rockets
+LOOKUP | game requested texture:hud_tank_left
+NO MATCH | game texture:hud_tank_left
+LOOKUP | game requested texture:hud_tank_right
+NO MATCH | game texture:hud_tank_right
+LOOKUP | game requested texture:hud_buy
+NO MATCH | game texture:hud_buy
+LOOKUP | game requested texture:hud_nitro
+NO MATCH | game texture:hud_nitro
+LOOKUP | game requested texture:hud_swapgun
+NO MATCH | game texture:hud_swapgun
+LOOKUP | game requested texture:no
+NO MATCH | game texture:no
+LOOKUP | game requested texture:yes
+NO MATCH | game texture:yes
+LOOKUP | game requested texture:
+NO MATCH | game texture:
+LOOKUP | game requested texture:
+NO MATCH | game texture:
+LOOKUP | game requested texture:
+NO MATCH | game texture:
+LOOKUP | game requested texture:
+NO MATCH | game texture:
+LOOKUP | game requested texture:
+NO MATCH | game texture:
+LOOKUP | game requested texture:
+NO MATCH | game texture:
+LOOKUP | game requested texture:arcadegreenreleased
+NO MATCH | game texture:arcadegreenreleased
+LOOKUP | game requested texture:arcadegreenpressed
+NO MATCH | game texture:arcadegreenpressed
+LOOKUP | game requested texture:arcadebutton_exitup
+NO MATCH | game texture:arcadebutton_exitup
+LOOKUP | game requested texture:arcadebutton_exitdown
+NO MATCH | game texture:arcadebutton_exitdown
+LOOKUP | game requested texture:arcadebutton_resetup
+NO MATCH | game texture:arcadebutton_resetup
+LOOKUP | game requested texture:arcadebutton_resetdown
+NO MATCH | game texture:arcadebutton_resetdown
+LOOKUP | game requested texture:arcadejoystick_knob
+NO MATCH | game texture:arcadejoystick_knob
+LOOKUP | game requested texture:hud_right
+NO MATCH | game texture:hud_right
+LOOKUP | game requested texture:hud_right
+NO MATCH | game texture:hud_right
+LOOKUP | game requested texture:crane_up
+NO MATCH | game texture:crane_up
+LOOKUP | game requested texture:crane_up
+NO MATCH | game texture:crane_up
+LOOKUP | game requested texture:crane_down
+NO MATCH | game texture:crane_down
+LOOKUP | game requested texture:crane_up
+NO MATCH | game texture:crane_up
+LOOKUP | game requested texture:crane_down
+NO MATCH | game texture:crane_down
+LOOKUP | game requested texture:hud_left
+NO MATCH | game texture:hud_left
+LOOKUP | game requested texture:hud_right
+NO MATCH | game texture:hud_right
+LOOKUP | game requested texture:hud_plus
+NO MATCH | game texture:hud_plus
+LOOKUP | game requested texture:hud_minus
+NO MATCH | game texture:hud_minus
+LOOKUP | game requested texture:hud_left
+NO MATCH | game texture:hud_left
+LOOKUP | game requested texture:hud_right
+NO MATCH | game texture:hud_right
+LOOKUP | game requested texture:hud_check
+NO MATCH | game texture:hud_check
+LOOKUP | game requested texture:hud_drop_jetpack
+NO MATCH | game texture:hud_drop_jetpack
+LOOKUP | game requested texture:menu_back
+NO MATCH | game texture:menu_back
+LOOKUP | game requested texture:storebuy
+NO MATCH | game texture:storebuy
+LOOKUP | game requested texture:menu_up
+NO MATCH | game texture:menu_up
+LOOKUP | game requested texture:menu_down
+NO MATCH | game texture:menu_down
+LOOKUP | game requested texture:hud_left
+NO MATCH | game texture:hud_left
+LOOKUP | game requested texture:hud_right
+NO MATCH | game texture:hud_right
+LOOKUP | game requested texture:hud_plus
+NO MATCH | game texture:hud_plus
+LOOKUP | game requested texture:hud_minus
+NO MATCH | game texture:hud_minus
+LOOKUP | game requested texture:dialogbox
+NO MATCH | game texture:dialogbox
+LOOKUP | game requested texture:white
+NO MATCH | game texture:white
+LOOKUP | game requested texture:hud_analognub
+NO MATCH | game texture:hud_analognub
+LOOKUP | game requested texture:hud_circle
+NO MATCH | game texture:hud_circle
+LOOKUP | game requested texture:hud_left
+NO MATCH | game texture:hud_left
+LOOKUP | game requested texture:hud_right
+NO MATCH | game texture:hud_right
+LOOKUP | game requested texture:arrow
+NO MATCH | game texture:arrow
+LOOKUP | game requested texture:dialogbox
+NO MATCH | game texture:dialogbox
+LOOKUP | game requested texture:white
+NO MATCH | game texture:white
+LOOKUP | game requested texture:punch
+NO MATCH | game texture:punch
+LOOKUP | game requested texture:hud_crouch
+NO MATCH | game texture:hud_crouch
+LOOKUP | game requested texture:sprint
+NO MATCH | game texture:sprint
+LOOKUP | game requested texture:hud_circle
+NO MATCH | game texture:hud_circle
+LOOKUP | game requested texture:sprint
+NO MATCH | game texture:sprint
+LOOKUP | game requested texture:cornergradient
+NO MATCH | game texture:cornergradient
+LOOKUP | game requested texture:stophand
+NO MATCH | game texture:stophand
+LOOKUP | game requested texture:hud_magnet
+NO MATCH | game texture:hud_magnet
+LOOKUP | game requested texture:hud_stinger
+NO MATCH | game texture:hud_stinger
+LOOKUP | game requested texture:mission_start
+NO MATCH | game texture:mission_start
+LOOKUP | game requested texture:hud_x
+NO MATCH | game texture:hud_x
+LOOKUP | game requested texture:mission_start
+NO MATCH | game texture:mission_start
+LOOKUP | game requested texture:hud_x
+NO MATCH | game texture:hud_x
+LOOKUP | game requested texture:mission_start
+NO MATCH | game texture:mission_start
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar00.png -> texture:radar00 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar12.png -> texture:radar12 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar24.png -> texture:radar24 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar36.png -> texture:radar36 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar48.png -> texture:radar48 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar60.png -> texture:radar60 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar72.png -> texture:radar72 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar84.png -> texture:radar84 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar96.png -> texture:radar96 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar108.png -> texture:radar108 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar120.png -> texture:radar120 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar132.png -> texture:radar132 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar01.png -> texture:radar01 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar13.png -> texture:radar13 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar25.png -> texture:radar25 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar37.png -> texture:radar37 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar49.png -> texture:radar49 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar61.png -> texture:radar61 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar73.png -> texture:radar73 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar85.png -> texture:radar85 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar97.png -> texture:radar97 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar109.png -> texture:radar109 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar121.png -> texture:radar121 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar133.png -> texture:radar133 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar02.png -> texture:radar02 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar14.png -> texture:radar14 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar26.png -> texture:radar26 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar38.png -> texture:radar38 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar50.png -> texture:radar50 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar62.png -> texture:radar62 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar74.png -> texture:radar74 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar86.png -> texture:radar86 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar98.png -> texture:radar98 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar110.png -> texture:radar110 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar122.png -> texture:radar122 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar134.png -> texture:radar134 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar03.png -> texture:radar03 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar15.png -> texture:radar15 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar27.png -> texture:radar27 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar39.png -> texture:radar39 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar51.png -> texture:radar51 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar63.png -> texture:radar63 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar75.png -> texture:radar75 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar87.png -> texture:radar87 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar99.png -> texture:radar99 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar111.png -> texture:radar111 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar123.png -> texture:radar123 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar135.png -> texture:radar135 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar04.png -> texture:radar04 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar16.png -> texture:radar16 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar28.png -> texture:radar28 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar40.png -> texture:radar40 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar52.png -> texture:radar52 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar64.png -> texture:radar64 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar76.png -> texture:radar76 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar88.png -> texture:radar88 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar100.png -> texture:radar100 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar112.png -> texture:radar112 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar124.png -> texture:radar124 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar136.png -> texture:radar136 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar05.png -> texture:radar05 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar17.png -> texture:radar17 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar29.png -> texture:radar29 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar41.png -> texture:radar41 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar53.png -> texture:radar53 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar65.png -> texture:radar65 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar77.png -> texture:radar77 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar89.png -> texture:radar89 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar101.png -> texture:radar101 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar113.png -> texture:radar113 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar125.png -> texture:radar125 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar137.png -> texture:radar137 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar06.png -> texture:radar06 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar18.png -> texture:radar18 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar30.png -> texture:radar30 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar42.png -> texture:radar42 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar54.png -> texture:radar54 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar66.png -> texture:radar66 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar78.png -> texture:radar78 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar90.png -> texture:radar90 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar102.png -> texture:radar102 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar114.png -> texture:radar114 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar126.png -> texture:radar126 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar138.png -> texture:radar138 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar07.png -> texture:radar07 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar19.png -> texture:radar19 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar31.png -> texture:radar31 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar43.png -> texture:radar43 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar55.png -> texture:radar55 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar67.png -> texture:radar67 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar79.png -> texture:radar79 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar91.png -> texture:radar91 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar103.png -> texture:radar103 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar115.png -> texture:radar115 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar127.png -> texture:radar127 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar139.png -> texture:radar139 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar08.png -> texture:radar08 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar20.png -> texture:radar20 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar32.png -> texture:radar32 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar44.png -> texture:radar44 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar56.png -> texture:radar56 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar68.png -> texture:radar68 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar80.png -> texture:radar80 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar92.png -> texture:radar92 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar104.png -> texture:radar104 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar116.png -> texture:radar116 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar128.png -> texture:radar128 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar140.png -> texture:radar140 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar09.png -> texture:radar09 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar21.png -> texture:radar21 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar33.png -> texture:radar33 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar45.png -> texture:radar45 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar57.png -> texture:radar57 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar69.png -> texture:radar69 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar81.png -> texture:radar81 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar93.png -> texture:radar93 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar105.png -> texture:radar105 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar117.png -> texture:radar117 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar129.png -> texture:radar129 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar141.png -> texture:radar141 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar10.png -> texture:radar10 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar22.png -> texture:radar22 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar34.png -> texture:radar34 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar46.png -> texture:radar46 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar58.png -> texture:radar58 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar70.png -> texture:radar70 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar82.png -> texture:radar82 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar94.png -> texture:radar94 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar106.png -> texture:radar106 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar118.png -> texture:radar118 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar130.png -> texture:radar130 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar142.png -> texture:radar142 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar11.png -> texture:radar11 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar23.png -> texture:radar23 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar35.png -> texture:radar35 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar47.png -> texture:radar47 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar59.png -> texture:radar59 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar71.png -> texture:radar71 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar83.png -> texture:radar83 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar95.png -> texture:radar95 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar107.png -> texture:radar107 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar119.png -> texture:radar119 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar131.png -> texture:radar131 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar143.png -> texture:radar143 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar00.png -> texture:radar00 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar12.png -> texture:radar12 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar24.png -> texture:radar24 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar36.png -> texture:radar36 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar48.png -> texture:radar48 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar60.png -> texture:radar60 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar72.png -> texture:radar72 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar84.png -> texture:radar84 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar96.png -> texture:radar96 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar108.png -> texture:radar108 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar120.png -> texture:radar120 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar132.png -> texture:radar132 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar01.png -> texture:radar01 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar13.png -> texture:radar13 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar25.png -> texture:radar25 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar37.png -> texture:radar37 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar49.png -> texture:radar49 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar61.png -> texture:radar61 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar73.png -> texture:radar73 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar85.png -> texture:radar85 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar97.png -> texture:radar97 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar109.png -> texture:radar109 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar121.png -> texture:radar121 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar133.png -> texture:radar133 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar02.png -> texture:radar02 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar14.png -> texture:radar14 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar26.png -> texture:radar26 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar38.png -> texture:radar38 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar50.png -> texture:radar50 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar62.png -> texture:radar62 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar74.png -> texture:radar74 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar86.png -> texture:radar86 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar98.png -> texture:radar98 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar110.png -> texture:radar110 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar122.png -> texture:radar122 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar134.png -> texture:radar134 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar03.png -> texture:radar03 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar15.png -> texture:radar15 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar27.png -> texture:radar27 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar39.png -> texture:radar39 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar51.png -> texture:radar51 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar63.png -> texture:radar63 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar75.png -> texture:radar75 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar87.png -> texture:radar87 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar99.png -> texture:radar99 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar111.png -> texture:radar111 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar123.png -> texture:radar123 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar135.png -> texture:radar135 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar04.png -> texture:radar04 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar16.png -> texture:radar16 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar28.png -> texture:radar28 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar40.png -> texture:radar40 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar52.png -> texture:radar52 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar64.png -> texture:radar64 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar76.png -> texture:radar76 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar88.png -> texture:radar88 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar100.png -> texture:radar100 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar112.png -> texture:radar112 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar124.png -> texture:radar124 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar136.png -> texture:radar136 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar05.png -> texture:radar05 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar17.png -> texture:radar17 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar29.png -> texture:radar29 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar41.png -> texture:radar41 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar53.png -> texture:radar53 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar65.png -> texture:radar65 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar77.png -> texture:radar77 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar89.png -> texture:radar89 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar101.png -> texture:radar101 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar113.png -> texture:radar113 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar125.png -> texture:radar125 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar137.png -> texture:radar137 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar06.png -> texture:radar06 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar18.png -> texture:radar18 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar30.png -> texture:radar30 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar42.png -> texture:radar42 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar54.png -> texture:radar54 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar66.png -> texture:radar66 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar78.png -> texture:radar78 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar90.png -> texture:radar90 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar102.png -> texture:radar102 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar114.png -> texture:radar114 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar126.png -> texture:radar126 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar138.png -> texture:radar138 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar07.png -> texture:radar07 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar19.png -> texture:radar19 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar31.png -> texture:radar31 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar43.png -> texture:radar43 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar55.png -> texture:radar55 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar67.png -> texture:radar67 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar79.png -> texture:radar79 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar91.png -> texture:radar91 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar103.png -> texture:radar103 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar115.png -> texture:radar115 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar127.png -> texture:radar127 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar139.png -> texture:radar139 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar08.png -> texture:radar08 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar20.png -> texture:radar20 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar32.png -> texture:radar32 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar44.png -> texture:radar44 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar56.png -> texture:radar56 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar68.png -> texture:radar68 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar80.png -> texture:radar80 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar92.png -> texture:radar92 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar104.png -> texture:radar104 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar116.png -> texture:radar116 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar128.png -> texture:radar128 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar140.png -> texture:radar140 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar09.png -> texture:radar09 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar21.png -> texture:radar21 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar33.png -> texture:radar33 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar45.png -> texture:radar45 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar57.png -> texture:radar57 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar69.png -> texture:radar69 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar81.png -> texture:radar81 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar93.png -> texture:radar93 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar105.png -> texture:radar105 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar117.png -> texture:radar117 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar129.png -> texture:radar129 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar141.png -> texture:radar141 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar10.png -> texture:radar10 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar22.png -> texture:radar22 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar34.png -> texture:radar34 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar46.png -> texture:radar46 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar58.png -> texture:radar58 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar70.png -> texture:radar70 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar82.png -> texture:radar82 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar94.png -> texture:radar94 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar106.png -> texture:radar106 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar118.png -> texture:radar118 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar130.png -> texture:radar130 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar142.png -> texture:radar142 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar11.png -> texture:radar11 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar23.png -> texture:radar23 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar35.png -> texture:radar35 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar47.png -> texture:radar47 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar59.png -> texture:radar59 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar71.png -> texture:radar71 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar83.png -> texture:radar83 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar95.png -> texture:radar95 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar107.png -> texture:radar107 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar119.png -> texture:radar119 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar131.png -> texture:radar131 | RenderWare texture creation failed
+FAILED | /storage/emulated/0/XYZLoader/Radar Gta Definitive Edition/gta3.txd/Uncompressed32bpp/radar143.png -> texture:radar143 | RenderWare texture creation failed
