@@ -304,10 +304,16 @@ static std::string fixed_loader_directory(std::string path,
 enum class AssetKind {
     Model, TextureDictionary, TextureImage, Collision, Animation,
     Data, Ide, Ipl, Config, ImageArchive, VehicleRecording, Text, Effects,
-    NativePlugin, Other
+    AndroidAudio, NativePlugin, Other
 };
 
 static AssetKind classify_asset(const std::string& name) {
+    const std::string normalized_path = normalize_relative(name);
+    if (normalized_path == "audio" ||
+        normalized_path.rfind("audio/", 0) == 0 ||
+        normalized_path.find("/audio/") != std::string::npos) {
+        return AssetKind::AndroidAudio;
+    }
     const auto dot = name.find_last_of('.');
     if (dot == std::string::npos) return AssetKind::Other;
     const std::string ext = lower(name.substr(dot));
@@ -347,6 +353,7 @@ static const char* asset_kind_name(AssetKind kind) {
         case AssetKind::VehicleRecording: return "RRR";
         case AssetKind::Text: return "GXT/FXT";
         case AssetKind::Effects: return "FXP";
+        case AssetKind::AndroidAudio: return "ANDROID_AUDIO";
         case AssetKind::NativePlugin: return "ANDROID_SO";
         default: return "OTHER";
     }
@@ -459,6 +466,9 @@ static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
 static void build_stream_replacement_index(const std::vector<Candidate>& enabled) {
     g_stream_replacements.clear();
     for (const auto& item : enabled) {
+        // Native plugins are loaded by the platform linker, not NvFOpen.
+        // Keep them in the catalog but never redirect a game-library open.
+        if (classify_asset(item.relative) == AssetKind::NativePlugin) continue;
         const std::string relative = normalize_relative(item.relative);
         if (relative.empty()) continue;
         size_t start = 0;
@@ -503,26 +513,28 @@ static const std::string* find_stream_replacement(const char* requested) {
     const std::string path = normalize_game_request(requested);
     if (path.empty()) return nullptr;
 
-    const std::string* best = nullptr;
-    size_t best_length = 0;
-    for (const auto& entry : g_stream_replacements) {
-        const std::string& suffix = entry.first;
-        const bool matches = path == suffix ||
-            (path.size() > suffix.size() &&
-             path.compare(path.size() - suffix.size(), suffix.size(), suffix) == 0 &&
-             path[path.size() - suffix.size() - 1] == '/');
-        if (matches && suffix.size() > best_length && !entry.second.empty()) {
-            best = &entry.second.front();
-            best_length = suffix.size();
+    // Try the longest suffix first. This is O(path depth * log(index size))
+    // rather than scanning every installed mod for each game file open.
+    size_t start = 0;
+    while (start < path.size()) {
+        const auto found = g_stream_replacements.find(path.substr(start));
+        if (found != g_stream_replacements.end() && !found->second.empty()) {
+            return &found->second.front();
         }
+        const size_t slash = path.find('/', start);
+        if (slash == std::string::npos) break;
+        start = slash + 1;
     }
-    return best;
+    return nullptr;
 }
 
 static void* hook_nv_fopen(const char* filename, const char* mode,
                            bool from_apk, bool unknown_flag) {
     if (g_original_nv_fopen == nullptr) return nullptr;
-    if (filename != nullptr && g_stream_hook_installed) {
+    // Never redirect writes, append operations, or read/write handles.
+    const bool read_only_mode = mode != nullptr && mode[0] == 'r' &&
+                                std::strchr(mode, '+') == nullptr;
+    if (filename != nullptr && g_stream_hook_installed && read_only_mode) {
         const std::string requested(filename);
         const std::string mods_root = lower(g_mods_directory);
         if (lower(requested).compare(0, mods_root.size(), mods_root) != 0) {
