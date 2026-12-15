@@ -22,11 +22,12 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 - Duplicate basename conflict reporting
 - Sorted relative paths for deterministic scan output
 - PNG container validation (IHDR fields, IDAT, IEND and chunk bounds)
-- Actual PNG decoding to bounded 8-bit RGBA pixels using vendored stb_image
+- Actual PNG decoding to 8-bit RGBA pixels using vendored stb_image
+- Decoded RGBA pixels retained in a deterministic runtime cache (32 MiB cap; first sorted path wins on duplicate targets)
 - PNG-to-TXD texture-name mapping for layouts such as `<mod>/gta3.txd/Uncompressed32bpp/radar00.png`
 - Config output omits empty folders and includes only folders containing discovered assets or their parent folders
 
-**Important:** this build validates PNG files and builds a TXD/texture replacement index, and decodes PNG pixels to RGBA8, but it does not yet inject those pixels into the game's live RenderWare texture database. Runtime replacement still requires a verified hook for the exact GTA SA Android game build. A successful compile does not prove in-game mod loading.
+**Important:** this build validates and decodes PNG files, then retains enabled TXD/texture overrides in a bounded runtime RGBA cache. It does not yet return/upload those pixels through the game's live RenderWare texture lookup. Runtime replacement still requires the verified v2.00 lookup hook and a safe RenderWare raster/texture creation path. A successful compile does not prove in-game mod loading.
 
 ## Folder layout
 
@@ -82,8 +83,8 @@ GitHub Actions builds the 32-bit Android shared library with the Android NDK and
 ## Roadmap
 
 1. Scanner and compact config generation.
-2. PNG validation, RGBA8 decoding, and TXD/texture mapping index (current stage).
-3. Integrate PNG pixels into the live texture database using verified AML/RenderWare interfaces.
+2. PNG validation, RGBA8 decoding, and bounded runtime pixel cache (current stage).
+3. Connect the cache to the v2.00 RenderWare texture lookup and texture creation path.
 4. Test PNG replacement in GTA SA Android on the supported game/AML version.
 5. Continue with TXD, DFF, and other asset replacement.
 
