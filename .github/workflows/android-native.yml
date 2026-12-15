@@ -18,6 +18,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout AML SDK headers
+        uses: actions/checkout@v4
+        with:
+          repository: RusJJ/AndroidModLoader
+          ref: f98547c9dad100522190f9e0f3dbc146c7031583
+          path: aml-sdk
+
       - name: Install Android NDK and CMake
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
@@ -31,6 +38,7 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=armeabi-v7a \
             -DANDROID_PLATFORM=android-21 \
+            -DAML_SDK_ROOT="$GITHUB_WORKSPACE/aml-sdk" \
             -DCMAKE_BUILD_TYPE=Release
 
       - name: Compile
