@@ -11,6 +11,7 @@
 #include <cstring>
 #include <cerrno>
 #include <map>
+#include <mutex>
 #include <set>
 #include <string>
 #include <sys/stat.h>
@@ -60,6 +61,32 @@ static bool g_texture_listener_registered = false;
 static bool g_supported_game_build = false;
 static size_t g_texture_lookup_calls = 0;
 static size_t g_texture_lookup_hits = 0;
+static std::ofstream g_modloader_log;
+static std::mutex g_modloader_log_mutex;
+
+static void modloader_log(const std::string& message) {
+    std::lock_guard<std::mutex> lock(g_modloader_log_mutex);
+    if (!g_modloader_log.is_open()) return;
+    g_modloader_log << message << '\\n';
+    g_modloader_log.flush();
+}
+
+static void open_modloader_log(const std::string& root) {
+    std::lock_guard<std::mutex> lock(g_modloader_log_mutex);
+    const std::string path = root + "/modloader.log";
+    g_modloader_log.close();
+    g_modloader_log.open(path, std::ios::out | std::ios::trunc);
+    if (g_modloader_log.good()) {
+        g_modloader_log << "DrezzXYZLoader runtime replacement log\\n"
+                        << "Loader directory: " << root << "\\n"
+                        << "Format: STATUS | source file -> game texture target\\n"
+                        << "------------------------------------------------------------\\n";
+        g_modloader_log.flush();
+        LOGI("ModLoader mapping log: %s", path.c_str());
+    } else {
+        LOGE("Cannot create ModLoader mapping log: %s", path.c_str());
+    }
+}
 
 static std::string trim(const std::string& input) {
     const auto first = input.find_first_not_of(" \t\r\n");
@@ -733,6 +760,7 @@ static void* texture_lookup_listener(const char* texture_name) {
     }
     if (g_png_ambiguous_names.find(name) != g_png_ambiguous_names.end()) {
         LOGW("PNG lookup skipped ambiguous texture name: %s", name.c_str());
+        modloader_log("AMBIGUOUS | game requested texture:" + name + " | replacement skipped");
         return nullptr;
     }
     const auto lookup = g_png_lookup_by_name.find(name);
@@ -745,10 +773,18 @@ static void* texture_lookup_listener(const char* texture_name) {
         data.rw_texture = g_sa_utils->LoadRwTextureFromPNG(data.source_path.c_str());
         if (data.rw_texture == nullptr) {
             LOGW("SAUtils could not create RenderWare texture: %s", data.source_path.c_str());
+            modloader_log("FAILED | " + data.source_path + " -> texture:" + name +
+                          " | RenderWare texture creation failed");
             return nullptr;
         }
         LOGI("PNG REPLACEMENT CREATED: %s (%dx%d)",
              texture_name, data.width, data.height);
+        ++g_texture_lookup_hits;
+        modloader_log("REPLACED | " + data.source_path + " -> game texture:" + name);
+    }
+    if (data.rw_texture != nullptr && g_texture_lookup_hits == 0) {
+        ++g_texture_lookup_hits;
+        modloader_log("REPLACED | " + data.source_path + " -> game texture:" + name);
     }
     return data.rw_texture;
 }
@@ -762,6 +798,7 @@ static bool register_texture_lookup_listener() {
     g_sa_utils->AddTextureLookupListener(texture_lookup_listener);
     g_texture_listener_registered = true;
     LOGI("PNG texture lookup listener registered through SAUtils");
+    modloader_log("HOOK | SAUtils texture lookup listener registered");
     return true;
 }
 
@@ -825,6 +862,8 @@ static void run_scan() {
         return;
     }
     cfg.mod_directory = selected_root;
+    open_modloader_log(selected_root);
+    modloader_log("SCAN | beginning mod folder scan");
 
     std::vector<Candidate> discovered;
     std::set<std::string> addons;
@@ -894,6 +933,8 @@ static void run_scan() {
                             if (g_png_texture_registry.find(key) != g_png_texture_registry.end()) {
                                 LOGW("PNG TEXTURE CONFLICT: %s; keeping first sorted candidate (%s)",
                                      key.c_str(), g_png_texture_registry[key].source_path.c_str());
+                                modloader_log("CONFLICT | " + item.absolute + " -> texture:" + texture +
+                                    " | selected: " + g_png_texture_registry[key].source_path);
                             } else {
                                 PngTextureData texture_data;
                                 texture_data.source_path = item.absolute;
@@ -902,14 +943,20 @@ static void run_scan() {
                                 g_png_texture_registry.emplace(key, std::move(texture_data));
                                 LOGI("PNG replacement registered: texture=%s txd-hint=%s (%dx%d)",
                                      texture.c_str(), dictionary.c_str(), width, height);
+                                modloader_log("REGISTERED | " + item.absolute +
+                                    " -> texture:" + texture +
+                                    (dictionary.empty() ? std::string() : " (TXD hint: " + dictionary + ")") +
+                                    " [" + std::to_string(width) + "x" + std::to_string(height) + "]");
                             }
                             LOGI("PNG REPLACE MAP: texture=%s txd-hint=%s file=%s",
                                  texture.c_str(), dictionary.c_str(), item.relative.c_str());
                         } else {
                             LOGI("PNG DECODED BUT DISABLED: %s", item.relative.c_str());
+                            modloader_log("DISABLED | " + item.absolute + " -> texture:" + texture);
                         }
                     } else {
                         LOGI("PNG DECODED (no TXD target folder): %s", item.relative.c_str());
+                        modloader_log("UNMAPPED | " + item.absolute + " -> no texture target");
                     }
                 }
             }
@@ -1004,6 +1051,9 @@ static void run_scan() {
         }
     }
     LOGI("PNG replacement registry prepared for SAUtils; only unique texture names are eligible.");
+    modloader_log("SUMMARY | registered PNG texture targets: " +
+        std::to_string(g_png_texture_registry.size()));
+    modloader_log("SUMMARY | scan complete; runtime replacement outcomes will be appended below.");
 }
 } // namespace xyz
 
