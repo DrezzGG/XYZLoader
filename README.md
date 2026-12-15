@@ -23,11 +23,12 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 - Sorted relative paths for deterministic scan output
 - PNG container validation (IHDR fields, IDAT, IEND and chunk bounds)
 - Actual PNG decoding to 8-bit RGBA pixels using vendored stb_image
-- Decoded RGBA pixels retained in a deterministic runtime cache (32 MiB cap; first sorted path wins on duplicate targets)
+- PNG overrides registered by TXD dictionary and texture basename; ambiguous basenames across dictionaries are skipped
+- Runtime texture lookup integration through SAUtils `AddTextureLookupListener` and `LoadRwTextureFromPNG` (SAUtils 1.4+ dependency)
 - PNG-to-TXD texture-name mapping for layouts such as `<mod>/gta3.txd/Uncompressed32bpp/radar00.png`
 - Config output omits empty folders and includes only folders containing discovered assets or their parent folders
 
-**Important:** this build validates and decodes PNG files, then retains enabled TXD/texture overrides in a bounded runtime RGBA cache. It does not yet return/upload those pixels through the game's live RenderWare texture lookup. Runtime replacement still requires the verified v2.00 lookup hook and a safe RenderWare raster/texture creation path. A successful compile does not prove in-game mod loading.
+**Important:** this build validates and decodes enabled PNG files, then registers unique texture basenames with SAUtils. On a matching game texture lookup, SAUtils creates the RenderWare texture from the PNG file and XYZLoader returns it as the replacement. The integration depends on SAUtils 1.4+ being installed and the texture lookup callback being reached by the game. A successful compile does not prove the in-game replacement works. A successful compile does not prove in-game mod loading.
 
 ## Folder layout
 
@@ -83,9 +84,9 @@ GitHub Actions builds the 32-bit Android shared library with the Android NDK and
 ## Roadmap
 
 1. Scanner and compact config generation.
-2. PNG validation, RGBA8 decoding, and bounded runtime pixel cache (current stage).
-3. Connect the cache to the v2.00 RenderWare texture lookup and texture creation path.
-4. Test PNG replacement in GTA SA Android on the supported game/AML version.
+2. PNG validation, RGBA8 decoding, and TXD/texture-name mapping.
+3. SAUtils texture lookup listener and RenderWare PNG creation integration (current stage).
+4. Test PNG replacement in GTA SA Android v2.00 ARMv7 with SAUtils 1.4+.
 5. Continue with TXD, DFF, and other asset replacement.
 
 No game assets are included.
