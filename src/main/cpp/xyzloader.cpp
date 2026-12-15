@@ -1,10 +1,12 @@
 #include <jni.h>
+#include <mod/amlmod.h>
 #include <android/log.h>
 #include <algorithm>
 #include <cctype>
 #include <dirent.h>
 #include <fstream>
 #include <cstdio>
+#include <cerrno>
 #include <map>
 #include <set>
 #include <string>
@@ -16,6 +18,9 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
+
+MYMOD(drezz.xyzloader, DrezzXYZLoader, 1.0, Drezz)
+NEEDGAME(com.rockstargames.gtasa)
 
 namespace xyz {
 struct Config {
@@ -55,6 +60,41 @@ static bool parse_enabled(const std::string& value) {
 }
 
 static bool is_directory(const std::string& path) {
+    struct stat st {};
+    return lstat(path.c_str(), &st) == 0 &&
+           !S_ISLNK(st.st_mode) && S_ISDIR(st.st_mode);
+}
+
+// Create every missing directory in the requested path (mkdir -p behavior).
+static bool ensure_directory_tree(const std::string& path) {
+    if (path.empty()) return false;
+    for (size_t i = 1; i <= path.size(); ++i) {
+        if (i != path.size() && path[i] != '/') continue;
+        const std::string part = path.substr(0, i);
+        if (part.empty()) continue;
+        if (mkdir(part.c_str(), 0775) != 0 && errno != EEXIST) {
+            LOGE("Cannot create directory %s (errno=%d)", part.c_str(), errno);
+            return false;
+        }
+        if (!is_directory(part)) {
+            LOGE("Path component is not a directory: %s", part.c_str());
+            return false;
+        }
+    }
+    return true;
+}
+
+static std::string fixed_loader_directory(std::string path,
+                                          const std::string& fallback) {
+    path = trim(path);
+    while (path.size() > 1 && path.back() == '/') path.pop_back();
+    if (path.empty()) return fallback;
+    const size_t slash = path.find_last_of('/');
+    const std::string leaf = slash == std::string::npos ? path : path.substr(slash + 1);
+    if (leaf != "XYZLoader") path += "/XYZLoader";
+    return path;
+}
+
     struct stat st {};
     return lstat(path.c_str(), &st) == 0 &&
            !S_ISLNK(st.st_mode) && S_ISDIR(st.st_mode);
@@ -280,9 +320,18 @@ static void write_dynamic_config(const std::string& config_path,
 
 static void run_scan() {
     const std::string default_root = "/storage/emulated/0/XYZLoader";
+
+    // Create the default loader folder before attempting to read/write its INI.
+    if (!ensure_directory_tree(default_root)) {
+        LOGE("Cannot initialize default XYZLoader directory");
+        return;
+    }
+
     Config cfg = read_config(default_root);
-    if (!is_directory(cfg.mod_directory)) {
-        LOGE("Mod directory does not exist: %s", cfg.mod_directory.c_str());
+    cfg.mod_directory = fixed_loader_directory(cfg.mod_directory, default_root);
+    if (!ensure_directory_tree(cfg.mod_directory)) {
+        LOGE("Cannot initialize selected XYZLoader directory: %s",
+             cfg.mod_directory.c_str());
         return;
     }
 
@@ -337,8 +386,7 @@ static void run_scan() {
 }
 } // namespace xyz
 
-extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
-    LOGI("Drezz XYZLoader native library initialized");
+ON_MOD_LOAD() {
+    LOGI("Drezz XYZLoader AML plugin loaded");
     xyz::run_scan();
-    return JNI_VERSION_1_6;
 }
