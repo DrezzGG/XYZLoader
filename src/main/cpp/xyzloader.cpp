@@ -1076,8 +1076,20 @@ ON_MOD_LOAD() {
     LOGI("Drezz XYZLoader AML plugin loaded");
     xyz::g_supported_game_build = xyz::is_gtasa_android_200();
     xyz::run_scan();
+
+    // SAUtils is a hard dependency, so its interface should already be
+    // registered before this mod's OnModLoad callback. Resolve it directly;
+    // ON_NEW_INTERFACE remains as a fallback for unusual load orders.
     if (xyz::g_supported_game_build) {
-        xyz::register_texture_lookup_listener();
+        xyz::g_sa_utils = static_cast<ISAUtils*>(GetInterface("SAUtils"));
+        if (xyz::g_sa_utils != nullptr) {
+            LOGI("SAUtils interface resolved directly in ON_MOD_LOAD");
+            xyz::modloader_log("STATE | SAUtils interface: AVAILABLE (GetInterface)");
+            xyz::register_texture_lookup_listener();
+        } else {
+            LOGE("SAUtils hard dependency is loaded but GetInterface(\"SAUtils\") returned null");
+            xyz::modloader_log("ERROR | GetInterface(SAUtils) returned NULL");
+        }
     } else {
         LOGW("PNG runtime replacement disabled for unsupported game build");
     }
