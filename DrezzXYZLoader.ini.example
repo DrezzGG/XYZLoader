@@ -1,5 +1,11 @@
-; Drezz XYZLoader v1
-; Automatic recursive scanning is built in.
-; Configure mod folder/file enable states here in the next parser stage.
-; Optional custom root:
+; ==================================================
+; Drezz XYZLoader
+; Author  : Drezz
+; Credits : Android/AML community, RenderWare research contributors,
+;           ChatGPT (development assistance), GitHub
+; ==================================================
+; Automatic scanning and recursive scanning are built in.
+; No AutoScan or RecursiveScan options are needed.
+;
+; Optional custom root directory:
 ModDirectory = /storage/emulated/0/XYZLoader
