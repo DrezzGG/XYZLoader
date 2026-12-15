@@ -324,9 +324,9 @@ static void write_dynamic_config(const std::string& config_path,
 }
 
 static void run_scan() {
-    // AML provides the active game's files directory; keep configuration in
-    // <game directory>/configs rather than inside the mod directory.
-    const char* game_path = (aml != nullptr) ? aml->GetAndroidDataPath() : nullptr;
+    // AML's root path is /Android/data/<package>/ (without /files).
+    // The config belongs in <game directory>/configs/DrezzXYZLoader.ini.
+    const char* game_path = (aml != nullptr) ? aml->GetAndroidDataRootPath() : nullptr;
     if (game_path == nullptr || *game_path == '\0') {
         LOGE("AML did not provide the active game directory");
         return;
