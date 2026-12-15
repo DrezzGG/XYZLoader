@@ -122,14 +122,57 @@ static std::string fixed_loader_directory(std::string path,
     return path;
 }
 
-static bool supported_asset(const std::string& name) {
+enum class AssetKind {
+    Model, TextureDictionary, TextureImage, Collision, Animation,
+    Data, Ide, Ipl, Config, ImageArchive, Script, Text, Effects,
+    Audio, NativePlugin, Other
+};
+
+static AssetKind classify_asset(const std::string& name) {
     const auto dot = name.find_last_of('.');
-    if (dot == std::string::npos) return false;
-    const auto ext = lower(name.substr(dot));
-    return ext == ".dff" || ext == ".txd" || ext == ".png" ||
-           ext == ".dll" || ext == ".col" || ext == ".ifp" ||
-           ext == ".dat" || ext == ".ide" || ext == ".ipl" ||
-           ext == ".cfg";
+    if (dot == std::string::npos) return AssetKind::Other;
+    const std::string ext = lower(name.substr(dot));
+    if (ext == ".dff") return AssetKind::Model;
+    if (ext == ".txd") return AssetKind::TextureDictionary;
+    if (ext == ".png") return AssetKind::TextureImage;
+    if (ext == ".col") return AssetKind::Collision;
+    if (ext == ".ifp") return AssetKind::Animation;
+    if (ext == ".dat") return AssetKind::Data;
+    if (ext == ".ide") return AssetKind::Ide;
+    if (ext == ".ipl") return AssetKind::Ipl;
+    if (ext == ".cfg") return AssetKind::Config;
+    if (ext == ".img") return AssetKind::ImageArchive;
+    if (ext == ".scm" || ext == ".rrr") return AssetKind::Script;
+    if (ext == ".gxt" || ext == ".fxt") return AssetKind::Text;
+    if (ext == ".fxp") return AssetKind::Effects;
+    if (ext == ".wav" || ext == ".mp3" || ext == ".osw") return AssetKind::Audio;
+    if (ext == ".so") return AssetKind::NativePlugin;
+    return AssetKind::Other;
+}
+
+static bool supported_asset(const std::string& name) {
+    return classify_asset(name) != AssetKind::Other;
+}
+
+static const char* asset_kind_name(AssetKind kind) {
+    switch (kind) {
+        case AssetKind::Model: return "DFF";
+        case AssetKind::TextureDictionary: return "TXD";
+        case AssetKind::TextureImage: return "PNG";
+        case AssetKind::Collision: return "COL";
+        case AssetKind::Animation: return "IFP";
+        case AssetKind::Data: return "DAT";
+        case AssetKind::Ide: return "IDE";
+        case AssetKind::Ipl: return "IPL";
+        case AssetKind::Config: return "CFG";
+        case AssetKind::ImageArchive: return "IMG";
+        case AssetKind::Script: return "SCM/RRR";
+        case AssetKind::Text: return "GXT/FXT";
+        case AssetKind::Effects: return "FXP";
+        case AssetKind::Audio: return "AUDIO";
+        case AssetKind::NativePlugin: return "ANDROID_SO";
+        default: return "OTHER";
+    }
 }
 
 static Config read_config(const std::string& config_path) {
@@ -272,6 +315,11 @@ static void scan_dir(const std::string& root, const std::string& path,
         if (!S_ISREG(entry_stat.st_mode)) continue;
         if (lower(name) == "mod.ini") {
             has_mod_ini = true;
+            continue;
+        }
+        if (lower(name).size() > 4 &&
+            lower(name).substr(lower(name).size() - 4) == ".dll") {
+            LOGW("WINDOWS DLL SKIPPED (not loadable on Android): %s", full.c_str());
             continue;
         }
         if (supported_asset(name)) assets.push_back({full, rel});
@@ -877,6 +925,28 @@ static void run_scan() {
             return lower(a.relative) < lower(b.relative);
         });
 
+    // Index mod-provided IMG archives as well as the game's own archives.
+    // This is a discovery/indexing stage; runtime streaming replacement still
+    // requires the version-specific Android file-open/stream hooks.
+    size_t mod_img_archives = 0;
+    size_t mod_img_entries = 0;
+    for (const auto& item : enabled) {
+        if (classify_asset(item.relative) != AssetKind::ImageArchive) continue;
+        if (index_img_file(item.absolute, img_index, mod_img_entries)) {
+            ++mod_img_archives;
+        } else {
+            LOGW("MOD IMG NOT INDEXED: %s (unsupported/corrupt archive)", item.relative.c_str());
+        }
+    }
+
+    std::map<AssetKind, size_t> asset_type_counts;
+    std::map<std::string, std::vector<std::string>> virtual_path_candidates;
+    for (const auto& item : enabled) {
+        const AssetKind kind = classify_asset(item.relative);
+        ++asset_type_counts[kind];
+        virtual_path_candidates[normalize_relative(item.relative)].push_back(item.absolute);
+    }
+
     std::map<std::string, std::vector<std::string>> conflicts;
     size_t addon_texture_candidates = 0;
     for (const auto& item : enabled) {
@@ -902,8 +972,18 @@ static void run_scan() {
     LOGI("Loader directory: %s", selected_root.c_str());
     LOGI("Scan complete: %zu discovered, %zu enabled, %zu disabled, %zu addon folder(s)",
          discovered.size(), enabled.size(), disabled.size(), addons.size());
-    LOGI("IMG scan: %zu archive(s), %zu indexed entry/entries, %zu DFF addon candidate(s)",
-         img_archives.size(), img_entries, addon_texture_candidates);
+    LOGI("IMG scan: %zu game archive(s), %zu mod archive(s), %zu indexed entry/entries, %zu DFF addon candidate(s)",
+         img_archives.size(), mod_img_archives, img_entries + mod_img_entries,
+         addon_texture_candidates);
+    for (const auto& type : asset_type_counts) {
+        LOGI("ASSET CATALOG: %s=%zu", asset_kind_name(type.first), type.second);
+    }
+    for (const auto& entry : virtual_path_candidates) {
+        if (entry.second.size() > 1) {
+            LOGW("ASSET PATH CONFLICT: %s has %zu mod candidates; deterministic sorted order applies",
+                 entry.first.c_str(), entry.second.size());
+        }
+    }
     LOGI("PNG scan: %zu structurally valid, %zu decoded RGBA8, %zu decode failure(s), %zu invalid container(s), %zu TXD/texture mapping candidate(s)",
          valid_png, decoded_png, decode_failed_png, invalid_png, mapped_png);
     build_texture_name_lookup();
