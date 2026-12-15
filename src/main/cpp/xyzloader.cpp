@@ -134,13 +134,10 @@ static void* create_rw_texture_from_stb(const std::string& filename,
         return nullptr;
     }
 
-    // RenderWare's 8888 raster path on this Android build expects BGRA byte order.
+    // stb_image returns RGBA8. Keep that byte order for the RenderWare
+    // 8888 raster upload: the previous forced R/B swap was an unverified
+    // assumption and can visibly distort colors on this GLES game build.
     const size_t byte_count = static_cast<size_t>(width) * height * 4U;
-    for (size_t i = 0; i < byte_count; i += 4) {
-        const unsigned char red = pixels[i];
-        pixels[i] = pixels[i + 2];
-        pixels[i + 2] = red;
-    }
 
     // rwRASTERTYPETEXTURE (4) | rwRASTERFORMAT8888 (0x0500).
     void* raster = g_rw_raster_create(width, height, 0, 0x0504);
