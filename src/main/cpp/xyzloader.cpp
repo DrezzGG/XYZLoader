@@ -4,6 +4,7 @@
 #include <cctype>
 #include <dirent.h>
 #include <fstream>
+#include <cstdio>
 #include <map>
 #include <set>
 #include <string>
@@ -166,7 +167,8 @@ static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
 
 static void scan_dir(const std::string& root, const std::string& path,
                      const std::string& relative, std::vector<Candidate>& assets,
-                     std::set<std::string>& addons, unsigned depth = 0) {
+                     std::set<std::string>& addons, std::set<std::string>& folders,
+                     unsigned depth = 0) {
     if (depth > 32) {
         LOGW("Maximum directory depth reached: %s", path.c_str());
         return;
@@ -194,7 +196,8 @@ static void scan_dir(const std::string& root, const std::string& path,
             continue;
         }
         if (S_ISDIR(entry_stat.st_mode)) {
-            scan_dir(root, full, rel, assets, addons, depth + 1);
+            folders.insert(normalize_relative(rel));
+            scan_dir(root, full, rel, assets, addons, folders, depth + 1);
             continue;
         }
         if (!S_ISREG(entry_stat.st_mode)) continue;
@@ -211,6 +214,70 @@ static void scan_dir(const std::string& root, const std::string& path,
     }
 }
 
+static void write_dynamic_config(const std::string& config_path,
+                                const std::set<std::string>& folders,
+                                const std::vector<Candidate>& assets,
+                                const Config& previous) {
+    const std::string temporary = config_path + ".tmp";
+    std::ofstream out(temporary, std::ios::trunc);
+    if (!out.good()) {
+        LOGE("Cannot write config: %s", temporary.c_str());
+        return;
+    }
+
+    out << "; Drezz XYZLoader\\n"
+        << "; Author : Drezz\\n"
+        << "; Credit   : ChatGPT Codex\\n\\n";
+
+    // Always keep the root-files group, even when it is currently empty.
+    out << "[Without folder] = "
+        << (previous.folders.count("without folder")
+            ? (previous.folders.at("without folder") ? 1 : 0) : 1) << "\\n";
+    std::map<std::string, std::vector<std::string>> grouped;
+    for (const auto& asset : assets) {
+        const std::string rel = normalize_relative(asset.relative);
+        const auto slash = rel.find_last_of('/');
+        if (slash == std::string::npos) {
+            const auto old = previous.files.find(rel);
+            out << "-" << asset.relative << " = "
+                << (old != previous.files.end() ? (old->second ? 1 : 0) : 1) << "\\n";
+        } else {
+            grouped[rel.substr(0, slash)].push_back(asset.relative.substr(slash + 1));
+        }
+    }
+    out << "\\n";
+
+    for (const auto& folder : folders) {
+        const auto old_folder = previous.folders.find(folder);
+        out << "[" << folder << "] = "
+            << (old_folder != previous.folders.end() ? (old_folder->second ? 1 : 0) : 1)
+            << "\\n";
+        auto files = grouped[folder];
+        std::sort(files.begin(), files.end(),
+            [](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
+        for (const auto& filename : files) {
+            const std::string key = folder + "/" + lower(filename);
+            const auto old_file = previous.files.find(key);
+            out << "-" << filename << " = "
+                << (old_file != previous.files.end() ? (old_file->second ? 1 : 0) : 1)
+                << "\\n";
+        }
+        out << "\\n";
+    }
+    out.close();
+    if (!out.good()) {
+        std::remove(temporary.c_str());
+        LOGE("Failed while writing config file");
+        return;
+    }
+    if (std::rename(temporary.c_str(), config_path.c_str()) != 0) {
+        LOGE("Could not replace config file; keeping previous config");
+        std::remove(temporary.c_str());
+        return;
+    }
+    LOGI("Dynamic config refreshed: %s", config_path.c_str());
+}
+
 static void run_scan() {
     const std::string default_root = "/storage/emulated/0/XYZLoader";
     Config cfg = read_config(default_root);
@@ -221,7 +288,14 @@ static void run_scan() {
 
     std::vector<Candidate> discovered;
     std::set<std::string> addons;
-    scan_dir(cfg.mod_directory, cfg.mod_directory, "", discovered, addons);
+    std::set<std::string> folders;
+    scan_dir(cfg.mod_directory, cfg.mod_directory, "", discovered, addons, folders);
+
+    // Rebuild the visible config from what currently exists. New entries start
+    // enabled; existing ON/OFF choices survive; deleted paths disappear.
+    write_dynamic_config(default_root + "/DrezzXYZLoader.ini",
+                         folders, discovered, cfg);
+    cfg = read_config(default_root);
 
     std::vector<Candidate> enabled;
     std::vector<Candidate> disabled;
