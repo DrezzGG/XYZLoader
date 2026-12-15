@@ -35,7 +35,6 @@ NEEDGAME(com.rockstargames.gtasa)
 namespace xyz {
 struct Config {
     std::string mod_directory = "/storage/emulated/0/XYZLoader";
-    bool list_only = true;
     std::map<std::string, bool> folders;
     std::map<std::string, bool> files;
 };
@@ -106,7 +105,7 @@ static bool probe_android_stream_symbols() {
     };
     bool all_found = true;
     for (const char* name : names) {
-        const bool found = aml->GetSym(g_gtasa_handle, name) != nullptr;
+        const bool found = aml->GetSym(g_gtasa_handle, name) != 0;
         modloader_log(std::string("STREAM SYMBOL | ") + name +
                       (found ? " | FOUND" : " | MISSING"));
         all_found = all_found && found;
@@ -360,7 +359,6 @@ static Config read_config(const std::string& config_path) {
         line = trim(line);
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
 
-        if (line == "{Mod List}" || line == "{mod list}") { section.clear(); continue; }
 
         if (line.front() == '[') {
             const auto close = line.find(']');
@@ -384,10 +382,6 @@ static Config read_config(const std::string& config_path) {
         const std::string value = trim(line.substr(eq + 1));
         if (lower(section) == "xyzloader" && lower(key) == "loaderdirectory") {
             if (!value.empty()) cfg.mod_directory = value;
-            continue;
-        }
-        if (lower(section) == "xyzloader" && lower(key) == "list only") {
-            cfg.list_only = parse_enabled(value);
             continue;
         }
         if (lower(key) == "moddirectory") { // Legacy config compatibility.
@@ -427,9 +421,6 @@ static bool folder_enabled_for(const Config& cfg, const std::string& relative_fo
 }
 
 static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
-    // List Only controls whether per-mod ON/OFF entries are applied.
-    // OFF means every discovered mod is enabled by default.
-    if (!cfg.list_only) return true;
     const auto slash = relative_file.find_last_of('/');
     const std::string folder = slash == std::string::npos
         ? std::string() : relative_file.substr(0, slash);
@@ -800,9 +791,7 @@ static void write_dynamic_config(const std::string& config_path,
         << "; Author : Drezz\n"
         << "; Credit   : ChatGPT Codex\n\n"
         << "[XYZLoader]\n"
-        << "LoaderDirectory = " << previous.mod_directory << "\n"
-        << "List Only = " << (previous.list_only ? "on" : "off") << "\n\n"
-        << "{Mod List}\n\n";
+        << "LoaderDirectory = " << previous.mod_directory << "\n\n";
 
     std::map<std::string, std::vector<std::string>> grouped;
     std::vector<std::string> root_files;
@@ -1025,7 +1014,12 @@ static void run_scan() {
         if (legacy_config.good()) {
             legacy_config.close();
             cfg = read_config(legacy_config_path);
-            modloader_log("MIGRATION | imported legacy config settings");
+            modloader_log("MIGRATION | imported legacy per-mod ON/OFF settings");
+            if (std::remove(legacy_config_path.c_str()) == 0) {
+                modloader_log("MIGRATION | removed obsolete configs/DrezzXYZLoader.ini");
+            } else {
+                modloader_log("MIGRATION | could not remove obsolete legacy config");
+            }
         }
     }
 
