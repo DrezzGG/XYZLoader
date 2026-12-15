@@ -58,6 +58,8 @@ static constexpr size_t kMaxDecodedPngBytes = 32ULL * 1024ULL * 1024ULL;
 static ISAUtils* g_sa_utils = nullptr;
 static bool g_texture_listener_registered = false;
 static bool g_supported_game_build = false;
+static size_t g_texture_lookup_calls = 0;
+static size_t g_texture_lookup_hits = 0;
 
 static std::string trim(const std::string& input) {
     const auto first = input.find_first_not_of(" \t\r\n");
@@ -675,8 +677,14 @@ static void* texture_lookup_listener(const char* texture_name) {
     if (g_sa_utils == nullptr || texture_name == nullptr || *texture_name == '\\0') {
         return nullptr;
     }
+    ++g_texture_lookup_calls;
     const std::string name = lower(trim(texture_name));
+    if (g_texture_lookup_calls <= 24) {
+        LOGI("SAUtils texture lookup #%zu: '%s' -> '%s'",
+             g_texture_lookup_calls, texture_name, name.c_str());
+    }
     if (g_png_ambiguous_names.find(name) != g_png_ambiguous_names.end()) {
+        LOGW("PNG lookup skipped ambiguous texture name: %s", name.c_str());
         return nullptr;
     }
     const auto lookup = g_png_lookup_by_name.find(name);
