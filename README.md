@@ -1,7 +1,7 @@
 # Drezz XYZLoader
 
 **Author:** Drezz  
-**Credits:** ChatGPT Codex, GitHub  
+**Credits:** Open-source Android/AML community, RenderWare research contributors, ChatGPT (development assistance), GitHub  
 **Target:** GTA San Andreas Android (AML, 32-bit)
 
 XYZLoader is a folder-based mod discovery and configuration project inspired by the workflow of ModLoader for GTA SA PC.
@@ -14,7 +14,7 @@ This branch establishes the native Android build scaffold and initial filesystem
 - Initial target ABI: `armeabi-v7a` (32-bit ARM)
 - Configuration filename: `DrezzXYZLoader.ini`
 - Custom mod directory
-- Recursive directory discovery
+- Automatic recursive directory discovery (built in; no config toggles)
 - Candidate asset logging for DFF, TXD, COL, IFP and selected data/config files
 
 **Important:** This foundation build only discovers and logs candidate files. It does not yet replace GTA assets, hook RenderWare/streaming, apply folder/file ON/OFF rules, or guarantee compatibility with every AML/game version. A successful native compile is not proof that mods load in-game.
