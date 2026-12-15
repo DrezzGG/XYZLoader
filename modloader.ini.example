@@ -1,0 +1,4 @@
+; ON/OFF list only: each entry controls one top-level mod folder
+[carpack] = on
+[weapon] = off
+[texturepack] = on
