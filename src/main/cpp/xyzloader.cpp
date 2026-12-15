@@ -1020,9 +1020,9 @@ static bool write_dynamic_mod_config(const std::string& config_path,
             if (slash == std::string::npos || rel.substr(0, slash) != folder) continue;
             const std::string basename = asset.relative.substr(asset.relative.find_last_of('/') + 1);
             const auto old_file = previous.files.find(rel);
-            if (old_file != previous.files.end()) {
-                out << "-" << basename << " = " << (old_file->second ? "1" : "0") << "\n";
-            }
+            const bool file_enabled = old_file == previous.files.end()
+                ? true : old_file->second;
+            out << "-" << basename << " = " << (file_enabled ? "1" : "0") << "\n";
         }
         out << "\n";
     }
