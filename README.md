@@ -21,10 +21,11 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 - Duplicate basename conflict reporting
 - Sorted relative paths for deterministic scan output
 - PNG container validation (IHDR fields, IDAT, IEND and chunk bounds)
+- Actual PNG decoding to bounded 8-bit RGBA pixels using vendored stb_image
 - PNG-to-TXD texture-name mapping for layouts such as `<mod>/gta3.txd/Uncompressed32bpp/radar00.png`
 - Config output omits empty folders and includes only folders containing discovered assets or their parent folders
 
-**Important:** this build validates PNG files and builds a TXD/texture replacement index, but it does not yet inject PNG pixels into the game's live RenderWare texture database. Runtime replacement still requires a verified hook for the exact GTA SA Android game build. A successful compile does not prove in-game mod loading.
+**Important:** this build validates PNG files and builds a TXD/texture replacement index, and decodes PNG pixels to RGBA8, but it does not yet inject those pixels into the game's live RenderWare texture database. Runtime replacement still requires a verified hook for the exact GTA SA Android game build. A successful compile does not prove in-game mod loading.
 
 ## Folder layout
 
@@ -80,7 +81,7 @@ GitHub Actions builds the 32-bit Android shared library with the Android NDK and
 ## Roadmap
 
 1. Scanner and compact config generation.
-2. PNG validation and TXD/texture mapping index (current stage).
+2. PNG validation, RGBA8 decoding, and TXD/texture mapping index (current stage).
 3. Integrate PNG pixels into the live texture database using verified AML/RenderWare interfaces.
 4. Test PNG replacement in GTA SA Android on the supported game/AML version.
 5. Continue with TXD, DFF, and other asset replacement.
