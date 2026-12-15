@@ -346,51 +346,129 @@ static void scan_img_archives(const std::string& path,
     closedir(dir);
 }
 
-// PNG-only validation phase. Checks signature and the mandatory IHDR chunk.
+// Validate the PNG container and required image chunks without decoding pixels.
 static bool validate_png(const Candidate& asset, std::string& reason) {
     std::ifstream in(asset.absolute, std::ios::binary);
     if (!in.good()) { reason = "cannot-open"; return false; }
 
-    unsigned char header[24] = {};
-    in.read(reinterpret_cast<char*>(header), sizeof(header));
-    if (in.gcount() != sizeof(header)) {
-        reason = "file-too-small";
-        return false;
-    }
-
-    const unsigned char signature[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
-    if (std::memcmp(header, signature, sizeof(signature)) != 0) {
+    unsigned char signature[8] = {};
+    in.read(reinterpret_cast<char*>(signature), sizeof(signature));
+    const unsigned char expected[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+    if (in.gcount() != sizeof(signature) ||
+        std::memcmp(signature, expected, sizeof(expected)) != 0) {
         reason = "invalid-png-signature";
         return false;
     }
 
-    const uint32_t ihdr_length =
-        (static_cast<uint32_t>(header[8]) << 24) |
-        (static_cast<uint32_t>(header[9]) << 16) |
-        (static_cast<uint32_t>(header[10]) << 8) |
-        static_cast<uint32_t>(header[11]);
-    if (ihdr_length != 13 || std::memcmp(header + 12, "IHDR", 4) != 0) {
-        reason = "missing-or-invalid-ihdr";
-        return false;
-    }
+    bool seen_ihdr = false;
+    bool seen_idat = false;
+    bool seen_iend = false;
+    uint32_t width = 0, height = 0;
+    while (in && !seen_iend) {
+        unsigned char chunk_header[8] = {};
+        in.read(reinterpret_cast<char*>(chunk_header), sizeof(chunk_header));
+        if (in.gcount() != sizeof(chunk_header)) {
+            reason = "truncated-chunk-header";
+            return false;
+        }
+        const uint32_t length =
+            (static_cast<uint32_t>(chunk_header[0]) << 24) |
+            (static_cast<uint32_t>(chunk_header[1]) << 16) |
+            (static_cast<uint32_t>(chunk_header[2]) << 8) |
+            static_cast<uint32_t>(chunk_header[3]);
+        const std::string type(reinterpret_cast<char*>(chunk_header + 4), 4);
 
-    const uint32_t width =
-        (static_cast<uint32_t>(header[16]) << 24) |
-        (static_cast<uint32_t>(header[17]) << 16) |
-        (static_cast<uint32_t>(header[18]) << 8) |
-        static_cast<uint32_t>(header[19]);
-    const uint32_t height =
-        (static_cast<uint32_t>(header[20]) << 24) |
-        (static_cast<uint32_t>(header[21]) << 16) |
-        (static_cast<uint32_t>(header[22]) << 8) |
-        static_cast<uint32_t>(header[23]);
-    if (width == 0 || height == 0) {
-        reason = "invalid-image-dimensions";
+        if (!seen_ihdr) {
+            if (type != "IHDR" || length != 13) {
+                reason = "missing-or-invalid-ihdr";
+                return false;
+            }
+            unsigned char ihdr[13] = {};
+            in.read(reinterpret_cast<char*>(ihdr), sizeof(ihdr));
+            if (in.gcount() != sizeof(ihdr)) {
+                reason = "truncated-ihdr";
+                return false;
+            }
+            width = (static_cast<uint32_t>(ihdr[0]) << 24) |
+                    (static_cast<uint32_t>(ihdr[1]) << 16) |
+                    (static_cast<uint32_t>(ihdr[2]) << 8) | ihdr[3];
+            height = (static_cast<uint32_t>(ihdr[4]) << 24) |
+                     (static_cast<uint32_t>(ihdr[5]) << 16) |
+                     (static_cast<uint32_t>(ihdr[6]) << 8) | ihdr[7];
+            const unsigned char depth = ihdr[8];
+            const unsigned char color = ihdr[9];
+            const bool valid_depth =
+                (color == 0 && (depth == 1 || depth == 2 || depth == 4 || depth == 8 || depth == 16)) ||
+                (color == 2 && (depth == 8 || depth == 16)) ||
+                (color == 3 && (depth == 1 || depth == 2 || depth == 4 || depth == 8)) ||
+                (color == 4 && (depth == 8 || depth == 16)) ||
+                (color == 6 && (depth == 8 || depth == 16));
+            if (width == 0 || height == 0 || !valid_depth ||
+                ihdr[10] != 0 || ihdr[11] != 0 || ihdr[12] > 1) {
+                reason = "invalid-ihdr-fields";
+                return false;
+            }
+            seen_ihdr = true;
+            in.seekg(4, std::ios::cur); // Skip IHDR CRC.
+            if (!in.good()) { reason = "truncated-ihdr-crc"; return false; }
+            continue;
+        }
+
+        if (type == "IHDR") {
+            reason = "duplicate-ihdr";
+            return false;
+        }
+        if (type == "IDAT") seen_idat = true;
+        if (type == "IEND") {
+            if (length != 0 || !seen_idat) {
+                reason = "invalid-iend-or-missing-idat";
+                return false;
+            }
+            in.seekg(4, std::ios::cur); // Skip IEND CRC.
+            if (!in.good()) { reason = "truncated-iend-crc"; return false; }
+            seen_iend = true;
+            break;
+        }
+
+        in.seekg(static_cast<std::streamoff>(length) + 4, std::ios::cur); // Data + CRC.
+        if (!in.good()) {
+            reason = "truncated-chunk-data";
+            return false;
+        }
+    }
+    if (!seen_ihdr || !seen_idat || !seen_iend) {
+        reason = "incomplete-png";
         return false;
     }
     return true;
 }
 
+// XYZLoader texture layout: <mod>/<dictionary>.txd/<optional-subfolders>/<texture>.png.
+// The TXD directory supplies the dictionary name; the PNG basename supplies the texture name.
+static bool resolve_png_target(const Candidate& asset,
+                               std::string& dictionary,
+                               std::string& texture) {
+    const std::string rel = normalize_relative(asset.relative);
+    const size_t file_slash = rel.find_last_of('/');
+    if (file_slash == std::string::npos) return false;
+    const std::string filename = rel.substr(file_slash + 1);
+    const size_t file_dot = filename.find_last_of('.');
+    if (file_dot == std::string::npos || lower(filename.substr(file_dot)) != ".png") return false;
+    texture = filename.substr(0, file_dot);
+
+    std::string parent = rel.substr(0, file_slash);
+    while (!parent.empty()) {
+        const size_t slash = parent.find_last_of('/');
+        const std::string leaf = parent.substr(slash == std::string::npos ? 0 : slash + 1);
+        if (leaf.size() > 4 && lower(leaf.substr(leaf.size() - 4)) == ".txd") {
+            dictionary = leaf.substr(0, leaf.size() - 4);
+            return !dictionary.empty() && !texture.empty();
+        }
+        if (slash == std::string::npos) break;
+        parent.resize(slash);
+    }
+    return false;
+}
 static bool has_matching_texture(const Candidate& dff,
                                  const std::vector<Candidate>& mods,
                                  const std::map<std::string, std::vector<std::string>>& img_index) {
@@ -413,7 +491,7 @@ static bool has_matching_texture(const Candidate& dff,
 }
 
 static void write_dynamic_config(const std::string& config_path,
-                                const std::set<std::string>& folders,
+                                const std::set<std::string>& /*folders*/,
                                 const std::vector<Candidate>& assets,
                                 const Config& previous) {
     const std::string temporary = config_path + ".tmp";
@@ -430,28 +508,47 @@ static void write_dynamic_config(const std::string& config_path,
         << "LoaderDirectory = " << previous.mod_directory << "\n\n"
         << "{Mod List}\n\n";
 
-    // Always keep the root-files group, even when it is currently empty.
-    out << "[Without folder] = "
-        << (previous.folders.count("without folder")
-            ? (previous.folders.at("without folder") ? 1 : 0) : 1) << "\n";
     std::map<std::string, std::vector<std::string>> grouped;
+    std::vector<std::string> root_files;
+    std::set<std::string> used_folders;
     for (const auto& asset : assets) {
         const std::string rel = normalize_relative(asset.relative);
-        const auto slash = rel.find_last_of('/');
+        const size_t slash = rel.find_last_of('/');
         if (slash == std::string::npos) {
-            const auto old = previous.files.find(rel);
-            out << "-" << asset.relative << " = "
-                << (old != previous.files.end() ? (old->second ? 1 : 0) : 1) << "\n";
-        } else {
-            grouped[rel.substr(0, slash)].push_back(asset.relative.substr(slash + 1));
+            root_files.push_back(asset.relative);
+            continue;
+        }
+        grouped[rel.substr(0, slash)].push_back(asset.relative.substr(slash + 1));
+
+        // Include only folders that contain an asset or are ancestors of one.
+        std::string parent = rel.substr(0, slash);
+        while (!parent.empty()) {
+            used_folders.insert(parent);
+            const size_t parent_slash = parent.find_last_of('/');
+            if (parent_slash == std::string::npos) break;
+            parent.resize(parent_slash);
         }
     }
-    out << "\n";
 
-    for (const auto& folder_path : folders) {
-        const std::string folder = normalize_relative(folder_path);
+    if (!root_files.empty()) {
+        const auto old_root = previous.folders.find("without folder");
+        out << "[Without folder] = "
+            << (old_root != previous.folders.end() ? (old_root->second ? 1 : 0) : 1)
+            << "\n";
+        std::sort(root_files.begin(), root_files.end(),
+            [](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
+        for (const auto& filename : root_files) {
+            const std::string key = normalize_relative(filename);
+            const auto old = previous.files.find(key);
+            out << "-" << filename << " = "
+                << (old != previous.files.end() ? (old->second ? 1 : 0) : 1) << "\n";
+        }
+        out << "\n";
+    }
+
+    for (const auto& folder : used_folders) {
         const auto old_folder = previous.folders.find(folder);
-        out << "[" << folder_path << "] = "
+        out << "[" << folder << "] = "
             << (old_folder != previous.folders.end() ? (old_folder->second ? 1 : 0) : 1)
             << "\n";
         auto files = grouped[folder];
@@ -466,6 +563,7 @@ static void write_dynamic_config(const std::string& config_path,
         }
         out << "\n";
     }
+
     out.close();
     if (!out.good()) {
         std::remove(temporary.c_str());
@@ -479,7 +577,6 @@ static void write_dynamic_config(const std::string& config_path,
     }
     LOGI("Dynamic config refreshed: %s", config_path.c_str());
 }
-
 static void run_scan() {
     // AML's root path is /Android/data/<package>/ (without /files).
     // The config belongs in <game directory>/configs/DrezzXYZLoader.ini.
@@ -529,6 +626,8 @@ static void run_scan() {
     std::vector<Candidate> disabled;
     size_t valid_png = 0;
     size_t invalid_png = 0;
+    size_t mapped_png = 0;
+    std::map<std::string, std::vector<std::string>> png_overrides;
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
         const std::string ext = lower(item.relative.substr(
@@ -536,17 +635,32 @@ static void run_scan() {
                 ? item.relative.size() : item.relative.find_last_of('.')));
         if (ext == ".png") {
             std::string validation_reason;
-            if (validate_png(item, validation_reason)) {
-                ++valid_png;
-                LOGI("PNG VALID: %s", item.relative.c_str());
-            } else {
+            if (!validate_png(item, validation_reason)) {
                 ++invalid_png;
                 LOGW("PNG INVALID: %s (%s)", item.relative.c_str(),
                      validation_reason.c_str());
+            } else {
+                ++valid_png;
+                std::string dictionary, texture;
+                if (resolve_png_target(item, dictionary, texture)) {
+                    const std::string key = lower(dictionary + "/" + texture);
+                    png_overrides[key].push_back(item.relative);
+                    ++mapped_png;
+                    LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
+                         dictionary.c_str(), texture.c_str(), item.relative.c_str());
+                } else {
+                    LOGI("PNG VALID (no TXD target folder): %s", item.relative.c_str());
+                }
             }
         }
         if (asset_enabled(cfg, relative)) enabled.push_back(item);
         else disabled.push_back(item);
+    }
+    for (const auto& entry : png_overrides) {
+        if (entry.second.size() > 1) {
+            LOGW("PNG REPLACE CONFLICT: %s has %zu candidates; runtime selection is not enabled yet",
+                 entry.first.c_str(), entry.second.size());
+        }
     }
     std::sort(enabled.begin(), enabled.end(),
         [](const Candidate& a, const Candidate& b) {
@@ -580,8 +694,8 @@ static void run_scan() {
          discovered.size(), enabled.size(), disabled.size(), addons.size());
     LOGI("IMG scan: %zu archive(s), %zu indexed entry/entries, %zu DFF addon candidate(s)",
          img_archives.size(), img_entries, addon_texture_candidates);
-    LOGI("PNG test: %zu valid PNG header(s), %zu invalid PNG header(s)",
-         valid_png, invalid_png);
+    LOGI("PNG scan: %zu valid PNG(s), %zu invalid PNG(s), %zu TXD/texture mapping candidate(s)",
+         valid_png, invalid_png, mapped_png);
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
     for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
@@ -592,7 +706,7 @@ static void run_scan() {
             for (const auto& path : entry.second) LOGW("  CANDIDATE: %s", path.c_str());
         }
     }
-    LOGW("Scanner/config core only: GTA asset replacement and RenderWare/AML hooks are not implemented yet.");
+    LOGW("PNG replacement map is prepared, but runtime RenderWare texture injection is not enabled in this build.");
 }
 } // namespace xyz
 
