@@ -104,9 +104,9 @@ static bool supported_asset(const std::string& name) {
            ext == ".ipl" || ext == ".cfg";
 }
 
-static Config read_config(const std::string& root) {
+static Config read_config(const std::string& config_path) {
     Config cfg;
-    std::ifstream in(root + "/DrezzXYZLoader.ini");
+    std::ifstream in(config_path);
     if (!in.good()) {
         LOGW("DrezzXYZLoader.ini not found; using default directory and all mods enabled");
         return cfg;
@@ -125,6 +125,8 @@ static Config read_config(const std::string& root) {
         first_line = false;
         line = trim(line);
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+
+        if (line == "{Mod List}" || line == "{mod list}") { section.clear(); continue; }
 
         if (line.front() == '[') {
             const auto close = line.find(']');
@@ -146,7 +148,11 @@ static Config read_config(const std::string& root) {
         if (eq == std::string::npos) continue;
         const std::string key = trim(line.substr(0, eq));
         const std::string value = trim(line.substr(eq + 1));
-        if (lower(key) == "moddirectory") {
+        if (lower(section) == "xyzloader" && lower(key) == "loaderdirectory") {
+            if (!value.empty()) cfg.mod_directory = value;
+            continue;
+        }
+        if (lower(key) == "moddirectory") { // Legacy config compatibility.
             if (!value.empty()) cfg.mod_directory = value;
             continue;
         }
@@ -262,7 +268,10 @@ static void write_dynamic_config(const std::string& config_path,
 
     out << "; Drezz XYZLoader\n"
         << "; Author : Drezz\n"
-        << "; Credit   : ChatGPT Codex\n\n";
+        << "; Credit   : ChatGPT Codex\n\n"
+        << "[XYZLoader]\n"
+        << "LoaderDirectory = " << previous.mod_directory << "\n\n"
+        << "{Mod List}\n\n";
 
     // Always keep the root-files group, even when it is currently empty.
     out << "[Without folder] = "
@@ -315,28 +324,32 @@ static void write_dynamic_config(const std::string& config_path,
 }
 
 static void run_scan() {
-    const std::string default_root = "/storage/emulated/0/XYZLoader";
-
-    // Create the default loader folder before attempting to read/write its INI.
-    if (!ensure_directory_tree(default_root)) {
-        LOGE("Cannot initialize default XYZLoader directory");
+    // AML provides the active game's files directory; keep configuration in
+    // <game directory>/configs rather than inside the mod directory.
+    const char* game_path = (aml != nullptr) ? aml->GetAndroidDataPath() : nullptr;
+    if (game_path == nullptr || *game_path == '\0') {
+        LOGE("AML did not provide the active game directory");
         return;
     }
 
-    // The default config is the location pointer. A custom location is
-    // interpreted as a parent directory; the loader folder name stays fixed.
-    Config location_cfg = read_config(default_root);
+    const std::string game_directory = game_path;
+    const std::string config_directory = game_directory + "/configs";
+    const std::string config_path = config_directory + "/DrezzXYZLoader.ini";
+    const std::string default_root = "/storage/emulated/0/XYZLoader";
+
+    if (!ensure_directory_tree(config_directory)) {
+        LOGE("Cannot create game configs directory: %s", config_directory.c_str());
+        return;
+    }
+
+    Config cfg = read_config(config_path);
     const std::string selected_root =
-        fixed_loader_directory(location_cfg.mod_directory, default_root);
+        fixed_loader_directory(cfg.mod_directory, default_root);
     if (!ensure_directory_tree(selected_root)) {
         LOGE("Cannot initialize selected XYZLoader directory: %s",
              selected_root.c_str());
         return;
     }
-
-    // Keep each location's own ON/OFF settings beside its installed mods.
-    Config cfg = selected_root == default_root
-        ? location_cfg : read_config(selected_root);
     cfg.mod_directory = selected_root;
 
     std::vector<Candidate> discovered;
@@ -344,11 +357,8 @@ static void run_scan() {
     std::set<std::string> folders;
     scan_dir(selected_root, selected_root, "", discovered, addons, folders);
 
-    // New entries start enabled; existing ON/OFF choices survive; deleted
-    // paths disappear from the selected location's generated config.
-    write_dynamic_config(selected_root + "/DrezzXYZLoader.ini",
-                         folders, discovered, cfg);
-    cfg = read_config(selected_root);
+    write_dynamic_config(config_path, folders, discovered, cfg);
+    cfg = read_config(config_path);
     cfg.mod_directory = selected_root;
 
     std::vector<Candidate> enabled;
@@ -371,15 +381,14 @@ static void run_scan() {
         conflicts[basename].push_back(item.relative);
     }
 
+    LOGI("Game directory: %s", game_directory.c_str());
+    LOGI("Config: %s", config_path.c_str());
+    LOGI("Loader directory: %s", selected_root.c_str());
     LOGI("Scan complete: %zu discovered, %zu enabled, %zu disabled, %zu addon folder(s)",
          discovered.size(), enabled.size(), disabled.size(), addons.size());
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
-    for (const auto& item : enabled) {
-        LOGI("ENABLED: %s", item.absolute.c_str());
-    }
-    for (const auto& item : disabled) {
-        LOGI("DISABLED: %s", item.absolute.c_str());
-    }
+    for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
+    for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
     for (const auto& entry : conflicts) {
         if (entry.second.size() > 1) {
             LOGW("CONFLICT: %s appears in %zu folders; sorted path order is recorded",
