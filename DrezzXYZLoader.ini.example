@@ -1,11 +1,6 @@
-; ==================================================
 ; Drezz XYZLoader
-; Author  : Drezz
-; Credits : Android/AML community, RenderWare research contributors,
-;           ChatGPT (development assistance), GitHub
-; ==================================================
+; Author : Drezz
+; Credit   : ChatGPT Codex
+
 ; Automatic scanning and recursive scanning are built in.
-; No AutoScan or RecursiveScan options are needed.
-;
-; Optional custom root directory:
-ModDirectory = /storage/emulated/0/XYZLoader
+; ModDirectory = /storage/emulated/0/XYZLoader
