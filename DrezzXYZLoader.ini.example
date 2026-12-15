@@ -1,0 +1,8 @@
+; Drezz XYZLoader v1 configuration
+[General]
+AutoScan = 1
+RecursiveScan = 1
+ModDirectory = /storage/emulated/0/XYZLoader
+
+; Mod folder and per-file enable/disable rules are reserved for the next loader stage.
+; Per-file rules will override their parent folder rule.
