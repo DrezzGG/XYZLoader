@@ -6,6 +6,8 @@
 #include <dirent.h>
 #include <fstream>
 #include <cstdio>
+#include <cstdint>
+#include <cstring>
 #include <cerrno>
 #include <map>
 #include <set>
@@ -99,9 +101,10 @@ static bool supported_asset(const std::string& name) {
     const auto dot = name.find_last_of('.');
     if (dot == std::string::npos) return false;
     const auto ext = lower(name.substr(dot));
-    return ext == ".dff" || ext == ".txd" || ext == ".col" ||
-           ext == ".ifp" || ext == ".dat" || ext == ".ide" ||
-           ext == ".ipl" || ext == ".cfg";
+    return ext == ".dff" || ext == ".txd" || ext == ".png" ||
+           ext == ".dll" || ext == ".col" || ext == ".ifp" ||
+           ext == ".dat" || ext == ".ide" || ext == ".ipl" ||
+           ext == ".cfg";
 }
 
 static Config read_config(const std::string& config_path) {
@@ -255,6 +258,115 @@ static void scan_dir(const std::string& root, const std::string& path,
     }
 }
 
+
+// GTA IMG v2 stores a VER2 header followed by 32-byte directory records.
+// IMG v1 stores the same records in a companion .dir file.
+static bool index_img_file(const std::string& img_path,
+                           std::map<std::string, std::vector<std::string>>& index,
+                           size_t& indexed_entries) {
+    std::ifstream in(img_path, std::ios::binary);
+    if (!in.good()) return false;
+    char magic[4] = {};
+    in.read(magic, 4);
+    if (in.gcount() != 4) return false;
+
+    uint32_t count = 0;
+    std::streamoff records_offset = 0;
+    if (std::string(magic, 4) == "VER2") {
+        in.read(reinterpret_cast<char*>(&count), sizeof(count));
+        if (!in.good() || count > 2000000U) return false;
+        records_offset = 8;
+    } else {
+        // IMG v1: use the companion directory file instead of parsing IMG data.
+        std::string dir_path = img_path;
+        const size_t dot = dir_path.find_last_of('.');
+        if (dot == std::string::npos) return false;
+        dir_path.replace(dot, std::string::npos, ".dir");
+        in.close();
+        in.open(dir_path, std::ios::binary);
+        if (!in.good()) return false;
+        in.seekg(0, std::ios::end);
+        const std::streamoff length = in.tellg();
+        if (length <= 0 || (length % 32) != 0) return false;
+        count = static_cast<uint32_t>(length / 32);
+        if (count > 2000000U) return false;
+        records_offset = 0;
+    }
+
+    in.seekg(0, std::ios::end);
+    const std::streamoff length = in.tellg();
+    if (length < records_offset ||
+        static_cast<uint64_t>(count) * 32ULL >
+            static_cast<uint64_t>(length - records_offset)) return false;
+    in.seekg(records_offset, std::ios::beg);
+
+    for (uint32_t i = 0; i < count; ++i) {
+        unsigned char record[32] = {};
+        in.read(reinterpret_cast<char*>(record), sizeof(record));
+        if (!in.good()) return false;
+        char raw_name[25] = {};
+        std::memcpy(raw_name, record + 8, 24);
+        std::string name(raw_name);
+        const size_t nul = name.find('\0');
+        if (nul != std::string::npos) name.resize(nul);
+        name = lower(trim(name));
+        if (name.empty()) continue;
+        const size_t slash = name.find_last_of("/\\");
+        if (slash != std::string::npos) name = name.substr(slash + 1);
+        index[name].push_back(img_path);
+        ++indexed_entries;
+    }
+    LOGI("IMG indexed: %s (%u entries)", img_path.c_str(), count);
+    return true;
+}
+
+static void scan_img_archives(const std::string& path,
+                              std::map<std::string, std::vector<std::string>>& index,
+                              std::set<std::string>& archives,
+                              size_t& indexed_entries, unsigned depth = 0) {
+    if (depth > 32) return;
+    DIR* dir = opendir(path.c_str());
+    if (!dir) return;
+    dirent* ent;
+    while ((ent = readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (name == "." || name == "..") continue;
+        const std::string full = path + "/" + name;
+        struct stat st {};
+        if (lstat(full.c_str(), &st) != 0 || S_ISLNK(st.st_mode)) continue;
+        if (S_ISDIR(st.st_mode)) {
+            scan_img_archives(full, index, archives, indexed_entries, depth + 1);
+        } else if (S_ISREG(st.st_mode) && lower(name).size() > 4 &&
+                   lower(name).substr(lower(name).size() - 4) == ".img") {
+            if (index_img_file(full, index, indexed_entries)) archives.insert(full);
+            else LOGW("IMG archive could not be indexed (unsupported/corrupt or no .dir): %s",
+                      full.c_str());
+        }
+    }
+    closedir(dir);
+}
+
+static bool has_matching_texture(const Candidate& dff,
+                                 const std::vector<Candidate>& mods,
+                                 const std::map<std::string, std::vector<std::string>>& img_index) {
+    const size_t slash = dff.relative.find_last_of('/');
+    const std::string base = lower(dff.relative.substr(
+        slash == std::string::npos ? 0 : slash + 1));
+    const size_t dot = base.find_last_of('.');
+    const std::string stem = dot == std::string::npos ? base : base.substr(0, dot);
+    for (const auto& item : mods) {
+        const std::string rel = lower(item.relative);
+        const size_t item_slash = rel.find_last_of('/');
+        const std::string item_name = rel.substr(
+            item_slash == std::string::npos ? 0 : item_slash + 1);
+        const size_t item_dot = item_name.find_last_of('.');
+        if (item_dot != std::string::npos &&
+            item_name.substr(0, item_dot) == stem &&
+            item_name.substr(item_dot) == ".txd") return true;
+    }
+    return img_index.find(stem + ".txd") != img_index.end();
+}
+
 static void write_dynamic_config(const std::string& config_path,
                                 const std::set<std::string>& folders,
                                 const std::vector<Candidate>& assets,
@@ -357,6 +469,13 @@ static void run_scan() {
     std::set<std::string> folders;
     scan_dir(selected_root, selected_root, "", discovered, addons, folders);
 
+    // Index every IMG archive under the active game files directory. This is
+    // intentionally not limited to gta3.img; other IMG archives may contain TXDs.
+    std::map<std::string, std::vector<std::string>> img_index;
+    std::set<std::string> img_archives;
+    size_t img_entries = 0;
+    scan_img_archives(game_directory, img_index, img_archives, img_entries);
+
     write_dynamic_config(config_path, folders, discovered, cfg);
     cfg = read_config(config_path);
     cfg.mod_directory = selected_root;
@@ -374,6 +493,18 @@ static void run_scan() {
         });
 
     std::map<std::string, std::vector<std::string>> conflicts;
+    size_t addon_texture_candidates = 0;
+    for (const auto& item : enabled) {
+        const std::string ext = lower(item.relative.substr(
+            item.relative.find_last_of('.') == std::string::npos
+                ? item.relative.size()
+                : item.relative.find_last_of('.')));
+        if (ext == ".dff" && !has_matching_texture(item, enabled, img_index)) {
+            ++addon_texture_candidates;
+            LOGW("ADDON CANDIDATE: %s (matching TXD not found in mod files or indexed IMG archives)",
+                 item.relative.c_str());
+        }
+    }
     for (const auto& item : enabled) {
         const auto slash = item.relative.find_last_of('/');
         const std::string basename = lower(slash == std::string::npos
@@ -386,6 +517,8 @@ static void run_scan() {
     LOGI("Loader directory: %s", selected_root.c_str());
     LOGI("Scan complete: %zu discovered, %zu enabled, %zu disabled, %zu addon folder(s)",
          discovered.size(), enabled.size(), disabled.size(), addons.size());
+    LOGI("IMG scan: %zu archive(s), %zu indexed entry/entries, %zu DFF addon candidate(s)",
+         img_archives.size(), img_entries, addon_texture_candidates);
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
     for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
