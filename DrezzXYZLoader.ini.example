@@ -7,6 +7,8 @@
 ; Folder rules use [folder/path] = 1 or 0.
 ; File rules use -filename.ext = 1 or 0.
 ; A file rule overrides its folder rule.
+; The names below are examples only. Replace them with your actual mod folders/files.
+; Unlisted discovered assets stay enabled by default.
 
 [pain] = 1
 -pain.dff = 1
