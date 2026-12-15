@@ -81,6 +81,41 @@ static RwRasterDestroyFn g_rw_raster_destroy = nullptr;
 static RwTextureCreateFn g_rw_texture_create = nullptr;
 static bool g_rw_symbols_checked = false;
 
+// Stage 1: inspect the Android game's native file-stream API before installing
+// any hook. The symbol names are known from the Android port, but availability
+// and ABI must be confirmed on this exact v2.00 ARMv7 build first.
+static bool probe_android_stream_symbols() {
+    if (aml == nullptr) {
+        modloader_log("STREAM PROBE | AML interface unavailable");
+        return false;
+    }
+    if (g_gtasa_handle == nullptr) {
+        g_gtasa_handle = dlopen("libGTASA.so", RTLD_NOW);
+    }
+    if (g_gtasa_handle == nullptr) {
+        modloader_log("STREAM PROBE | libGTASA.so handle unavailable");
+        return false;
+    }
+
+    const char* names[] = {
+        "_Z7NvFOpenPKc",
+        "_Z7NvFSizePv",
+        "_Z7NvFReadPvmmS_",
+        "_Z8NvFClosePv"
+    };
+    bool all_found = true;
+    for (const char* name : names) {
+        const bool found = aml->GetSym(g_gtasa_handle, name) != nullptr;
+        modloader_log(std::string("STREAM SYMBOL | ") + name +
+                      (found ? " | FOUND" : " | MISSING"));
+        all_found = all_found && found;
+    }
+    modloader_log(std::string("STREAM PROBE | ") +
+                  (all_found ? "all candidate symbols found; ABI/hook validation still required"
+                             : "incomplete symbol set; runtime stream hook remains disabled"));
+    return all_found;
+}
+
 static bool resolve_rw_texture_symbols() {
     if (g_rw_symbols_checked) {
         return g_rw_raster_create && g_rw_raster_lock &&
@@ -1183,6 +1218,7 @@ static void run_scan() {
 ON_MOD_LOAD() {
     LOGI("Drezz XYZLoader AML plugin loaded");
     xyz::g_supported_game_build = xyz::is_gtasa_android_200();
+    if (xyz::g_supported_game_build) xyz::probe_android_stream_symbols();
     xyz::run_scan();
 
     // SAUtils is a hard dependency, so its interface should already be
