@@ -1,4 +1,8 @@
-; ON/OFF list only: each entry controls one top-level mod folder
+; Author: Drezz
+; Credit: ChatGPT Codex, GitHub
+
+[WITHOUT FOLDER] = on
+
 [carpack] = on
 [weapon] = off
 [texturepack] = on
