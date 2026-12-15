@@ -1265,6 +1265,15 @@ static void run_scan() {
         [](const Candidate& a, const Candidate& b) {
             return lower(a.relative) < lower(b.relative);
         });
+    modloader_log("SCAN RESULT | discovered files: " + std::to_string(discovered.size()));
+    for (const auto& item : discovered) {
+        struct stat scanned_stat {};
+        const bool stat_ok = stat(item.absolute.c_str(), &scanned_stat) == 0;
+        modloader_log("DISCOVERED | " + item.relative +
+                      (stat_ok ? " | bytes=" + std::to_string(
+                          static_cast<unsigned long long>(scanned_stat.st_size))
+                               : " | STAT_FAILED"));
+    }
 
     // Index every IMG archive under the active game files directory. This is
     // intentionally not limited to gta3.img; other IMG archives may contain TXDs.
