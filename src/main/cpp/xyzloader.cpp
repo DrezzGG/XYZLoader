@@ -2,6 +2,7 @@
 #include <mod/amlmod.h>
 #include "isautils.h"
 #include <android/log.h>
+#include <dlfcn.h>
 #include <algorithm>
 #include <cctype>
 #include <dirent.h>
@@ -64,6 +65,107 @@ static size_t g_texture_lookup_calls = 0;
 static size_t g_texture_lookup_hits = 0;
 static std::ofstream g_modloader_log;
 static std::mutex g_modloader_log_mutex;
+
+static void* g_gtasa_handle = nullptr;
+using RwRasterCreateFn = void* (*)(int, int, int, int);
+using RwRasterLockFn = unsigned char* (*)(void*, unsigned char, int);
+using RwRasterUnlockFn = void* (*)(void*);
+using RwRasterDestroyFn = void* (*)(void*);
+using RwTextureCreateFn = void* (*)(void*);
+static RwRasterCreateFn g_rw_raster_create = nullptr;
+static RwRasterLockFn g_rw_raster_lock = nullptr;
+static RwRasterUnlockFn g_rw_raster_unlock = nullptr;
+static RwRasterDestroyFn g_rw_raster_destroy = nullptr;
+static RwTextureCreateFn g_rw_texture_create = nullptr;
+static bool g_rw_symbols_checked = false;
+
+static bool resolve_rw_texture_symbols() {
+    if (g_rw_symbols_checked) {
+        return g_rw_raster_create && g_rw_raster_lock &&
+               g_rw_raster_unlock && g_rw_texture_create;
+    }
+    g_rw_symbols_checked = true;
+    g_gtasa_handle = dlopen("libGTASA.so", RTLD_NOW);
+    if (g_gtasa_handle == nullptr || aml == nullptr) {
+        LOGE("RW fallback unavailable: libGTASA handle or AML interface missing");
+        modloader_log("RW API | unavailable: libGTASA handle or AML interface missing");
+        return false;
+    }
+    g_rw_raster_create = reinterpret_cast<RwRasterCreateFn>(
+        aml->GetSym(g_gtasa_handle, "_Z14RwRasterCreateiiii"));
+    g_rw_raster_lock = reinterpret_cast<RwRasterLockFn>(
+        aml->GetSym(g_gtasa_handle, "_Z12RwRasterLockP8RwRasterhi"));
+    g_rw_raster_unlock = reinterpret_cast<RwRasterUnlockFn>(
+        aml->GetSym(g_gtasa_handle, "_Z14RwRasterUnlockP8RwRaster"));
+    g_rw_raster_destroy = reinterpret_cast<RwRasterDestroyFn>(
+        aml->GetSym(g_gtasa_handle, "_Z15RwRasterDestroyP8RwRaster"));
+    g_rw_texture_create = reinterpret_cast<RwTextureCreateFn>(
+        aml->GetSym(g_gtasa_handle, "_Z15RwTextureCreateP8RwRaster"));
+    const bool ready = g_rw_raster_create && g_rw_raster_lock &&
+                       g_rw_raster_unlock && g_rw_texture_create;
+    modloader_log(std::string("RW API | symbols ") + (ready ? "READY" : "INCOMPLETE") +
+        " | rasterCreate=" + (g_rw_raster_create ? "1" : "0") +
+        " rasterLock=" + (g_rw_raster_lock ? "1" : "0") +
+        " rasterUnlock=" + (g_rw_raster_unlock ? "1" : "0") +
+        " textureCreate=" + (g_rw_texture_create ? "1" : "0"));
+    return ready;
+}
+
+// Build a RenderWare texture from stb_image's decoded RGBA pixels. This avoids
+// depending on SAUtils' RtPNGImageRead path, which can reject otherwise valid PNGs.
+static void* create_rw_texture_from_stb(const std::string& filename,
+                                        int expected_width, int expected_height) {
+    if (!resolve_rw_texture_symbols()) return nullptr;
+    int width = 0, height = 0, channels = 0;
+    stbi_uc* pixels = stbi_load(filename.c_str(), &width, &height, &channels, 4);
+    if (pixels == nullptr) {
+        const char* reason = stbi_failure_reason();
+        modloader_log("STB FALLBACK FAILED | decode: " + filename + " | " +
+                      (reason ? reason : "unknown"));
+        return nullptr;
+    }
+    if (width != expected_width || height != expected_height ||
+        width <= 0 || height <= 0 ||
+        static_cast<uint64_t>(width) * static_cast<uint64_t>(height) > 4194304ULL) {
+        modloader_log("STB FALLBACK FAILED | dimensions changed: " + filename);
+        stbi_image_free(pixels);
+        return nullptr;
+    }
+
+    // RenderWare's 8888 raster path on this Android build expects BGRA byte order.
+    const size_t byte_count = static_cast<size_t>(width) * height * 4U;
+    for (size_t i = 0; i < byte_count; i += 4) {
+        const unsigned char red = pixels[i];
+        pixels[i] = pixels[i + 2];
+        pixels[i + 2] = red;
+    }
+
+    // rwRASTERTYPETEXTURE (4) | rwRASTERFORMAT8888 (0x0500).
+    void* raster = g_rw_raster_create(width, height, 0, 0x0504);
+    if (raster == nullptr) {
+        modloader_log("STB FALLBACK FAILED | RwRasterCreate: " + filename);
+        stbi_image_free(pixels);
+        return nullptr;
+    }
+    unsigned char* destination = g_rw_raster_lock(raster, 0, 1); // rwRASTERLOCKWRITE
+    if (destination == nullptr) {
+        modloader_log("STB FALLBACK FAILED | RwRasterLock: " + filename);
+        if (g_rw_raster_destroy) g_rw_raster_destroy(raster);
+        stbi_image_free(pixels);
+        return nullptr;
+    }
+    std::memcpy(destination, pixels, byte_count);
+    g_rw_raster_unlock(raster);
+    stbi_image_free(pixels);
+
+    void* texture = g_rw_texture_create(raster);
+    if (texture == nullptr) {
+        modloader_log("STB FALLBACK FAILED | RwTextureCreate: " + filename);
+        if (g_rw_raster_destroy) g_rw_raster_destroy(raster);
+        return nullptr;
+    }
+    return texture;
+}
 
 static void modloader_log(const std::string& message) {
     std::lock_guard<std::mutex> lock(g_modloader_log_mutex);
@@ -780,11 +882,18 @@ static void* texture_lookup_listener(const char* texture_name) {
 
     PngTextureData& data = found->second;
     if (data.rw_texture == nullptr) {
-        data.rw_texture = g_sa_utils->LoadRwTextureFromPNG(data.source_path.c_str());
+        // Use the same stb decoder that validated the PNG during scanning, then
+        // upload its RGBA pixels through the game's RenderWare raster functions.
+        data.rw_texture = create_rw_texture_from_stb(
+            data.source_path, data.width, data.height);
+        if (data.rw_texture == nullptr && g_sa_utils != nullptr) {
+            modloader_log("STB FALLBACK FAILED | trying SAUtils PNG loader: " + data.source_path);
+            data.rw_texture = g_sa_utils->LoadRwTextureFromPNG(data.source_path.c_str());
+        }
         if (data.rw_texture == nullptr) {
-            LOGW("SAUtils could not create RenderWare texture: %s", data.source_path.c_str());
+            LOGW("Could not create RenderWare texture: %s", data.source_path.c_str());
             modloader_log("FAILED | " + data.source_path + " -> texture:" + name +
-                          " | RenderWare texture creation failed");
+                          " | both stb/RW fallback and SAUtils loader failed");
             return nullptr;
         }
         LOGI("PNG REPLACEMENT CREATED: %s (%dx%d)",
