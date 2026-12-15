@@ -618,6 +618,32 @@ static void write_dynamic_config(const std::string& config_path,
     }
     LOGI("Dynamic config refreshed: %s", config_path.c_str());
 }
+// Detect the exact GTA SA Android executable before any version-specific RW hook is installed.
+// SAUtils identifies v2.00 by the 32-bit marker at libGTASA.so + 0x202020.
+static bool is_gtasa_android_200() {
+    if (aml == nullptr) {
+        LOGE("AML interface unavailable; cannot verify game build");
+        return false;
+    }
+    const uintptr_t game_base = aml->GetLib("libGTASA.so");
+    if (game_base == 0) {
+        LOGE("libGTASA.so is not loaded; cannot verify game build");
+        return false;
+    }
+    uint32_t marker = 0;
+    std::memcpy(&marker, reinterpret_cast<const void*>(game_base + 0x202020), sizeof(marker));
+    if (marker == 0xE8BDB001U) {
+        LOGI("Game build verified: GTA SA Android v2.00 (32-bit marker)");
+        return true;
+    }
+    if (marker == 0x61766E49U) {
+        LOGW("Detected GTA SA Android v2.10; XYZLoader runtime hooks are restricted to v2.00");
+        return false;
+    }
+    LOGW("Unsupported or unrecognized libGTASA.so build marker: 0x%08X; version-specific hooks disabled", marker);
+    return false;
+}
+
 static void run_scan() {
     // AML's root path is /Android/data/<package>/ (without /files).
     // The config belongs in <game directory>/configs/DrezzXYZLoader.ini.
@@ -771,5 +797,6 @@ static void run_scan() {
 
 ON_MOD_LOAD() {
     LOGI("Drezz XYZLoader AML plugin loaded");
+    xyz::is_gtasa_android_200();
     xyz::run_scan();
 }
