@@ -346,6 +346,56 @@ static void scan_img_archives(const std::string& path,
     closedir(dir);
 }
 
+// Lightweight format checks. These validate container signatures only;
+// they do not decode RenderWare materials or prove an asset is usable in-game.
+static bool validate_asset_header(const Candidate& asset, std::string& reason) {
+    const std::string ext = lower(asset.relative.substr(
+        asset.relative.find_last_of('.') == std::string::npos
+            ? asset.relative.size() : asset.relative.find_last_of('.')));
+    std::ifstream in(asset.absolute, std::ios::binary);
+    if (!in.good()) { reason = "cannot-open"; return false; }
+
+    if (ext == ".png") {
+        const unsigned char expected[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        unsigned char actual[8] = {};
+        in.read(reinterpret_cast<char*>(actual), sizeof(actual));
+        if (in.gcount() != sizeof(actual) || std::memcmp(actual, expected, sizeof(expected)) != 0) {
+            reason = "invalid-png-signature";
+            return false;
+        }
+        return true;
+    }
+
+    if (ext == ".dff" || ext == ".txd") {
+        unsigned char header[12] = {};
+        in.read(reinterpret_cast<char*>(header), sizeof(header));
+        if (in.gcount() != sizeof(header)) { reason = "file-too-small"; return false; }
+        const uint32_t chunk_id = static_cast<uint32_t>(header[0]) |
+            (static_cast<uint32_t>(header[1]) << 8) |
+            (static_cast<uint32_t>(header[2]) << 16) |
+            (static_cast<uint32_t>(header[3]) << 24);
+        const uint32_t chunk_size = static_cast<uint32_t>(header[4]) |
+            (static_cast<uint32_t>(header[5]) << 8) |
+            (static_cast<uint32_t>(header[6]) << 16) |
+            (static_cast<uint32_t>(header[7]) << 24);
+        const uint32_t expected_id = ext == ".dff" ? 0x10U : 0x16U;
+        in.seekg(0, std::ios::end);
+        const std::streamoff file_size = in.tellg();
+        if (chunk_id != expected_id) {
+            reason = ext == ".dff" ? "invalid-dff-chunk-id" : "invalid-txd-chunk-id";
+            return false;
+        }
+        if (file_size < 12 || chunk_size > static_cast<uint64_t>(file_size - 12)) {
+            reason = "invalid-renderware-chunk-size";
+            return false;
+        }
+        return true;
+    }
+
+    // DLL files are inventory-only. Windows PE DLLs cannot be loaded as Android AML plugins.
+    return true;
+}
+
 static bool has_matching_texture(const Candidate& dff,
                                  const std::vector<Candidate>& mods,
                                  const std::map<std::string, std::vector<std::string>>& img_index) {
@@ -482,8 +532,23 @@ static void run_scan() {
 
     std::vector<Candidate> enabled;
     std::vector<Candidate> disabled;
+    size_t valid_headers = 0;
+    size_t invalid_headers = 0;
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
+        std::string validation_reason;
+        const bool header_valid = validate_asset_header(item, validation_reason);
+        const std::string ext = lower(item.relative.substr(
+            item.relative.find_last_of('.') == std::string::npos
+                ? item.relative.size() : item.relative.find_last_of('.')));
+        if (ext == ".dff" || ext == ".txd" || ext == ".png") {
+            if (header_valid) ++valid_headers;
+            else {
+                ++invalid_headers;
+                LOGW("INVALID ASSET HEADER: %s (%s)", item.relative.c_str(),
+                     validation_reason.c_str());
+            }
+        }
         if (asset_enabled(cfg, relative)) enabled.push_back(item);
         else disabled.push_back(item);
     }
@@ -519,6 +584,8 @@ static void run_scan() {
          discovered.size(), enabled.size(), disabled.size(), addons.size());
     LOGI("IMG scan: %zu archive(s), %zu indexed entry/entries, %zu DFF addon candidate(s)",
          img_archives.size(), img_entries, addon_texture_candidates);
+    LOGI("Header validation: %zu valid DFF/TXD/PNG header(s), %zu invalid header(s)",
+         valid_headers, invalid_headers);
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
     for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
