@@ -4,9 +4,11 @@
 #include <cctype>
 #include <dirent.h>
 #include <fstream>
+#include <map>
 #include <set>
 #include <string>
 #include <sys/stat.h>
+#include <unordered_map>
 #include <vector>
 
 #define TAG "DrezzXYZLoader"
@@ -17,19 +19,38 @@
 namespace xyz {
 struct Config {
     std::string mod_directory = "/storage/emulated/0/XYZLoader";
+    std::map<std::string, bool> folders;
+    std::map<std::string, bool> files;
 };
 
-static std::string trim(std::string s) {
-    const auto first = s.find_first_not_of(" \t\r\n");
+struct Candidate {
+    std::string absolute;
+    std::string relative;
+};
+
+static std::string trim(const std::string& input) {
+    const auto first = input.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return {};
-    const auto last = s.find_last_not_of(" \t\r\n");
-    return s.substr(first, last - first + 1);
+    const auto last = input.find_last_not_of(" \t\r\n");
+    return input.substr(first, last - first + 1);
 }
 
-static std::string lower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(),
+static std::string lower(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(),
         [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return s;
+    return value;
+}
+
+static std::string normalize_relative(std::string value) {
+    std::replace(value.begin(), value.end(), '\\', '/');
+    while (!value.empty() && value.front() == '/') value.erase(value.begin());
+    while (!value.empty() && value.back() == '/') value.pop_back();
+    return lower(trim(value));
+}
+
+static bool parse_enabled(const std::string& value) {
+    const std::string v = lower(trim(value));
+    return v == "1" || v == "true" || v == "on" || v == "yes";
 }
 
 static bool is_directory(const std::string& path) {
@@ -41,35 +62,107 @@ static bool supported_asset(const std::string& name) {
     const auto dot = name.find_last_of('.');
     if (dot == std::string::npos) return false;
     const auto ext = lower(name.substr(dot));
-    // Initial v1 asset discovery. Actual game-side replacement is a separate integration layer.
     return ext == ".dff" || ext == ".txd" || ext == ".col" ||
            ext == ".ifp" || ext == ".dat" || ext == ".ide" ||
-           ext == ".ipl" || ext == ".cfg" || ext == ".ini";
+           ext == ".ipl" || ext == ".cfg";
 }
 
 static Config read_config(const std::string& root) {
     Config cfg;
     std::ifstream in(root + "/DrezzXYZLoader.ini");
     if (!in.good()) {
-        LOGW("DrezzXYZLoader.ini not found; using defaults");
+        LOGW("DrezzXYZLoader.ini not found; using default directory and all mods enabled");
         return cfg;
     }
+
+    std::string section;
     std::string line;
+    bool first_line = true;
     while (std::getline(in, line)) {
+        if (first_line && line.size() >= 3 &&
+            static_cast<unsigned char>(line[0]) == 0xEF &&
+            static_cast<unsigned char>(line[1]) == 0xBB &&
+            static_cast<unsigned char>(line[2]) == 0xBF) {
+            line.erase(0, 3);
+        }
+        first_line = false;
         line = trim(line);
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+
+        if (line.front() == '[') {
+            const auto close = line.find(']');
+            if (close == std::string::npos) {
+                LOGW("Ignoring malformed config section: %s", line.c_str());
+                section.clear();
+                continue;
+            }
+            section = trim(line.substr(1, close - 1));
+            const auto tail = trim(line.substr(close + 1));
+            if (!tail.empty() && tail.front() == '=') {
+                const std::string key = normalize_relative(section);
+                if (!key.empty()) cfg.folders[key] = parse_enabled(tail.substr(1));
+            }
+            continue;
+        }
+
         const auto eq = line.find('=');
         if (eq == std::string::npos) continue;
-        const auto key = lower(trim(line.substr(0, eq)));
-        const auto value = trim(line.substr(eq + 1));
-        if (key == "moddirectory" && !value.empty()) cfg.mod_directory = value;
+        const std::string key = trim(line.substr(0, eq));
+        const std::string value = trim(line.substr(eq + 1));
+        if (lower(key) == "moddirectory") {
+            if (!value.empty()) cfg.mod_directory = value;
+            continue;
+        }
+
+        if (!key.empty() && key.front() == '-') {
+            const std::string filename = lower(trim(key.substr(1)));
+            if (filename.empty()) continue;
+            const std::string folder = lower(section) == "without folder"
+                ? std::string() : normalize_relative(section);
+            const std::string rule_key = folder.empty()
+                ? filename : folder + "/" + filename;
+            cfg.files[rule_key] = parse_enabled(value);
+        }
     }
     return cfg;
 }
 
-static void scan_dir(const std::string& path, bool recursive,
-                     std::vector<std::string>& assets, unsigned depth = 0) {
-    if (depth > 24) {
+static bool folder_enabled_for(const Config& cfg, const std::string& relative_folder) {
+    bool enabled = true;
+    std::string current;
+    size_t start = 0;
+    while (start < relative_folder.size()) {
+        const size_t slash = relative_folder.find('/', start);
+        const std::string part = relative_folder.substr(
+            start, slash == std::string::npos ? std::string::npos : slash - start);
+        if (!current.empty()) current += "/";
+        current += part;
+        const auto it = cfg.folders.find(current);
+        if (it != cfg.folders.end()) enabled = it->second;
+        if (slash == std::string::npos) break;
+        start = slash + 1;
+    }
+    return enabled;
+}
+
+static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
+    const auto slash = relative_file.find_last_of('/');
+    const std::string folder = slash == std::string::npos
+        ? std::string() : relative_file.substr(0, slash);
+    const std::string filename = slash == std::string::npos
+        ? relative_file : relative_file.substr(slash + 1);
+
+    const std::string file_key = folder.empty()
+        ? filename : folder + "/" + filename;
+    const auto file_rule = cfg.files.find(file_key);
+    if (file_rule != cfg.files.end()) return file_rule->second;
+    return folder.empty() ? true : folder_enabled_for(cfg, folder);
+}
+
+static void scan_dir(const std::string& root, const std::string& path,
+                     const std::string& relative, std::vector<Candidate>& assets,
+                     std::set<std::string>& addons, unsigned depth = 0) {
+    if (depth > 32) {
         LOGW("Maximum directory depth reached: %s", path.c_str());
         return;
     }
@@ -78,18 +171,31 @@ static void scan_dir(const std::string& path, bool recursive,
         LOGW("Cannot open directory: %s", path.c_str());
         return;
     }
+
+    bool has_mod_ini = false;
     dirent* ent;
     while ((ent = readdir(dir)) != nullptr) {
         const std::string name(ent->d_name);
         if (name == "." || name == "..") continue;
         const std::string full = path + "/" + name;
+        const std::string rel = relative.empty() ? name : relative + "/" + name;
+
+        if (ent->d_type == DT_LNK) continue;
         if (ent->d_type == DT_DIR || (ent->d_type == DT_UNKNOWN && is_directory(full))) {
-            if (recursive) scan_dir(full, true, assets, depth + 1);
+            scan_dir(root, full, rel, assets, addons, depth + 1);
             continue;
         }
-        if (supported_asset(name)) assets.push_back(full);
+        if (lower(name) == "mod.ini") {
+            has_mod_ini = true;
+            continue;
+        }
+        if (supported_asset(name)) assets.push_back({full, rel});
     }
     closedir(dir);
+
+    if (has_mod_ini) {
+        addons.insert(relative.empty() ? std::string(".") : relative);
+    }
 }
 
 static void run_scan() {
@@ -99,12 +205,43 @@ static void run_scan() {
         LOGE("Mod directory does not exist: %s", cfg.mod_directory.c_str());
         return;
     }
-    std::vector<std::string> assets;
-    // Automatic recursive scanning is built in; no config switches are needed.\n    scan_dir(cfg.mod_directory, true, assets);
-    std::sort(assets.begin(), assets.end());
-    LOGI("Scan complete: %zu candidate asset(s)", assets.size());
-    for (const auto& asset : assets) LOGI("DISCOVERED: %s", asset.c_str());
-    LOGW("Discovery only: game asset injection/replacement is not implemented in this foundation build.");
+
+    std::vector<Candidate> discovered;
+    std::set<std::string> addons;
+    scan_dir(cfg.mod_directory, cfg.mod_directory, "", discovered, addons);
+
+    std::vector<Candidate> enabled;
+    for (const auto& item : discovered) {
+        const std::string relative = normalize_relative(item.relative);
+        if (asset_enabled(cfg, relative)) enabled.push_back(item);
+    }
+    std::sort(enabled.begin(), enabled.end(),
+        [](const Candidate& a, const Candidate& b) {
+            return lower(a.relative) < lower(b.relative);
+        });
+
+    std::map<std::string, std::vector<std::string>> conflicts;
+    for (const auto& item : enabled) {
+        const auto slash = item.relative.find_last_of('/');
+        const std::string basename = lower(slash == std::string::npos
+            ? item.relative : item.relative.substr(slash + 1));
+        conflicts[basename].push_back(item.relative);
+    }
+
+    LOGI("Scan complete: %zu discovered, %zu enabled, %zu addon folder(s)",
+         discovered.size(), enabled.size(), addons.size());
+    for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
+    for (const auto& item : enabled) {
+        LOGI("ENABLED: %s", item.absolute.c_str());
+    }
+    for (const auto& entry : conflicts) {
+        if (entry.second.size() > 1) {
+            LOGW("CONFLICT: %s appears in %zu folders; sorted path order is recorded",
+                 entry.first.c_str(), entry.second.size());
+            for (const auto& path : entry.second) LOGW("  CANDIDATE: %s", path.c_str());
+        }
+    }
+    LOGW("Scanner/config core only: GTA asset replacement and RenderWare/AML hooks are not implemented yet.");
 }
 } // namespace xyz
 
