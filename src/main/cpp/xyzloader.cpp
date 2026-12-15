@@ -236,7 +236,7 @@ static void scan_dir(const std::string& root, const std::string& path,
             continue;
         }
         if (S_ISDIR(entry_stat.st_mode)) {
-            folders.insert(normalize_relative(rel));
+            folders.insert(rel);
             scan_dir(root, full, rel, assets, addons, folders, depth + 1);
             continue;
         }
@@ -287,9 +287,10 @@ static void write_dynamic_config(const std::string& config_path,
     }
     out << "\n";
 
-    for (const auto& folder : folders) {
+    for (const auto& folder_path : folders) {
+        const std::string folder = normalize_relative(folder_path);
         const auto old_folder = previous.folders.find(folder);
-        out << "[" << folder << "] = "
+        out << "[" << folder_path << "] = "
             << (old_folder != previous.folders.end() ? (old_folder->second ? 1 : 0) : 1)
             << "\n";
         auto files = grouped[folder];
@@ -327,24 +328,33 @@ static void run_scan() {
         return;
     }
 
-    Config cfg = read_config(default_root);
-    cfg.mod_directory = fixed_loader_directory(cfg.mod_directory, default_root);
-    if (!ensure_directory_tree(cfg.mod_directory)) {
+    // The default config is the location pointer. A custom location is
+    // interpreted as a parent directory; the loader folder name stays fixed.
+    Config location_cfg = read_config(default_root);
+    const std::string selected_root =
+        fixed_loader_directory(location_cfg.mod_directory, default_root);
+    if (!ensure_directory_tree(selected_root)) {
         LOGE("Cannot initialize selected XYZLoader directory: %s",
-             cfg.mod_directory.c_str());
+             selected_root.c_str());
         return;
     }
+
+    // Keep each location's own ON/OFF settings beside its installed mods.
+    Config cfg = selected_root == default_root
+        ? location_cfg : read_config(selected_root);
+    cfg.mod_directory = selected_root;
 
     std::vector<Candidate> discovered;
     std::set<std::string> addons;
     std::set<std::string> folders;
-    scan_dir(cfg.mod_directory, cfg.mod_directory, "", discovered, addons, folders);
+    scan_dir(selected_root, selected_root, "", discovered, addons, folders);
 
-    // Rebuild the visible config from what currently exists. New entries start
-    // enabled; existing ON/OFF choices survive; deleted paths disappear.
-    write_dynamic_config(default_root + "/DrezzXYZLoader.ini",
+    // New entries start enabled; existing ON/OFF choices survive; deleted
+    // paths disappear from the selected location's generated config.
+    write_dynamic_config(selected_root + "/DrezzXYZLoader.ini",
                          folders, discovered, cfg);
-    cfg = read_config(default_root);
+    cfg = read_config(selected_root);
+    cfg.mod_directory = selected_root;
 
     std::vector<Candidate> enabled;
     std::vector<Candidate> disabled;
