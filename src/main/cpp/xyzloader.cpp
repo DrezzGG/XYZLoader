@@ -758,15 +758,24 @@ static void* texture_lookup_listener(const char* texture_name) {
         LOGI("SAUtils texture lookup #%zu: '%s' -> '%s'",
              g_texture_lookup_calls, texture_name, name.c_str());
     }
+    if (g_texture_lookup_calls <= 120) {
+        modloader_log("LOOKUP | game requested texture:" + name);
+    }
     if (g_png_ambiguous_names.find(name) != g_png_ambiguous_names.end()) {
         LOGW("PNG lookup skipped ambiguous texture name: %s", name.c_str());
         modloader_log("AMBIGUOUS | game requested texture:" + name + " | replacement skipped");
         return nullptr;
     }
     const auto lookup = g_png_lookup_by_name.find(name);
-    if (lookup == g_png_lookup_by_name.end()) return nullptr;
+    if (lookup == g_png_lookup_by_name.end()) {
+        if (g_texture_lookup_calls <= 120) modloader_log("NO MATCH | game texture:" + name);
+        return nullptr;
+    }
     const auto found = g_png_texture_registry.find(lookup->second);
-    if (found == g_png_texture_registry.end()) return nullptr;
+    if (found == g_png_texture_registry.end()) {
+        modloader_log("REGISTRY MISS | game texture:" + name);
+        return nullptr;
+    }
 
     PngTextureData& data = found->second;
     if (data.rw_texture == nullptr) {
@@ -807,7 +816,8 @@ static void on_interface_added(const char* name, const void* ptr) {
     if (std::strcmp(name, "SAUtils") != 0) return;
     g_sa_utils = const_cast<ISAUtils*>(static_cast<const ISAUtils*>(ptr));
     LOGI("SAUtils interface received");
-    if (g_supported_game_build) register_texture_lookup_listener();
+    // Defer listener registration until ON_MOD_LOAD has completed the scan.
+    // Registering here can happen before the registry and mapping log exist.
 }
 
 static bool is_gtasa_android_200() {
@@ -1054,6 +1064,8 @@ static void run_scan() {
     modloader_log("SUMMARY | registered PNG texture targets: " +
         std::to_string(g_png_texture_registry.size()));
     modloader_log("SUMMARY | scan complete; runtime replacement outcomes will be appended below.");
+    modloader_log("STATE | SAUtils interface: " + std::string(g_sa_utils ? "AVAILABLE" : "WAITING"));
+    modloader_log("STATE | game build: " + std::string(g_supported_game_build ? "SUPPORTED" : "UNSUPPORTED"));
 }
 } // namespace xyz
 
