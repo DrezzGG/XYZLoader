@@ -16,6 +16,11 @@
 #include <unordered_map>
 #include <vector>
 
+#define STBI_ONLY_PNG
+#define STBI_MAX_DIMENSIONS 4096
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 #define TAG "DrezzXYZLoader"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
@@ -443,6 +448,42 @@ static bool validate_png(const Candidate& asset, std::string& reason) {
     return true;
 }
 
+// Decode a validated PNG to 8-bit RGBA. This stage verifies real pixel decoding;
+// the returned pixel buffer is released here until the RenderWare upload hook is ready.
+static bool decode_png_rgba(const Candidate& asset, int& width, int& height,
+                            int& source_channels, std::string& reason) {
+    width = height = source_channels = 0;
+    if (!stbi_info(asset.absolute.c_str(), &width, &height, &source_channels)) {
+        const char* why = stbi_failure_reason();
+        reason = why != nullptr ? why : "png-info-failed";
+        return false;
+    }
+    if (width <= 0 || height <= 0 ||
+        static_cast<uint64_t>(width) * static_cast<uint64_t>(height) > 4194304ULL) {
+        reason = "png-dimensions-over-limit";
+        return false;
+    }
+    int decoded_width = 0, decoded_height = 0, decoded_channels = 0;
+    stbi_uc* pixels = stbi_load(asset.absolute.c_str(), &decoded_width,
+                                &decoded_height, &decoded_channels, 4);
+    if (pixels == nullptr) {
+        const char* why = stbi_failure_reason();
+        reason = why != nullptr ? why : "png-decode-failed";
+        return false;
+    }
+    const bool dimensions_match =
+        decoded_width == width && decoded_height == height;
+    stbi_image_free(pixels);
+    if (!dimensions_match) {
+        reason = "png-dimension-mismatch";
+        return false;
+    }
+    width = decoded_width;
+    height = decoded_height;
+    source_channels = decoded_channels;
+    return true;
+}
+
 // XYZLoader texture layout: <mod>/<dictionary>.txd/<optional-subfolders>/<texture>.png.
 // The TXD directory supplies the dictionary name; the PNG basename supplies the texture name.
 static bool resolve_png_target(const Candidate& asset,
@@ -625,6 +666,8 @@ static void run_scan() {
     std::vector<Candidate> enabled;
     std::vector<Candidate> disabled;
     size_t valid_png = 0;
+    size_t decoded_png = 0;
+    size_t decode_failed_png = 0;
     size_t invalid_png = 0;
     size_t mapped_png = 0;
     std::map<std::string, std::vector<std::string>> png_overrides;
@@ -642,19 +685,30 @@ static void run_scan() {
                      validation_reason.c_str());
             } else {
                 ++valid_png;
-                std::string dictionary, texture;
-                if (resolve_png_target(item, dictionary, texture)) {
-                    if (is_enabled) {
-                        const std::string key = lower(dictionary + "/" + texture);
-                        png_overrides[key].push_back(item.relative);
-                        ++mapped_png;
-                        LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
-                             dictionary.c_str(), texture.c_str(), item.relative.c_str());
-                    } else {
-                        LOGI("PNG VALID BUT DISABLED: %s", item.relative.c_str());
-                    }
+                int width = 0, height = 0, channels = 0;
+                std::string decode_reason;
+                if (!decode_png_rgba(item, width, height, channels, decode_reason)) {
+                    ++decode_failed_png;
+                    LOGW("PNG DECODE FAILED: %s (%s)", item.relative.c_str(),
+                         decode_reason.c_str());
                 } else {
-                    LOGI("PNG VALID (no TXD target folder): %s", item.relative.c_str());
+                    ++decoded_png;
+                    LOGI("PNG DECODED: %s (%dx%d, source-channels=%d, output=RGBA8)",
+                         item.relative.c_str(), width, height, channels);
+                    std::string dictionary, texture;
+                    if (resolve_png_target(item, dictionary, texture)) {
+                        if (is_enabled) {
+                            const std::string key = lower(dictionary + "/" + texture);
+                            png_overrides[key].push_back(item.relative);
+                            ++mapped_png;
+                            LOGI("PNG REPLACE MAP: txd=%s texture=%s file=%s",
+                                 dictionary.c_str(), texture.c_str(), item.relative.c_str());
+                        } else {
+                            LOGI("PNG DECODED BUT DISABLED: %s", item.relative.c_str());
+                        }
+                    } else {
+                        LOGI("PNG DECODED (no TXD target folder): %s", item.relative.c_str());
+                    }
                 }
             }
         }
@@ -699,8 +753,8 @@ static void run_scan() {
          discovered.size(), enabled.size(), disabled.size(), addons.size());
     LOGI("IMG scan: %zu archive(s), %zu indexed entry/entries, %zu DFF addon candidate(s)",
          img_archives.size(), img_entries, addon_texture_candidates);
-    LOGI("PNG scan: %zu valid PNG(s), %zu invalid PNG(s), %zu TXD/texture mapping candidate(s)",
-         valid_png, invalid_png, mapped_png);
+    LOGI("PNG scan: %zu structurally valid, %zu decoded RGBA8, %zu decode failure(s), %zu invalid container(s), %zu TXD/texture mapping candidate(s)",
+         valid_png, decoded_png, decode_failed_png, invalid_png, mapped_png);
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) LOGI("ENABLED: %s", item.absolute.c_str());
     for (const auto& item : disabled) LOGI("DISABLED: %s", item.absolute.c_str());
