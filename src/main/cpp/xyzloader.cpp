@@ -1011,8 +1011,22 @@ static bool write_dynamic_mod_config(const std::string& config_path,
 
     for (const auto& folder : all_folders) {
         const auto old_folder = previous.folders.find(folder);
-        const bool folder_enabled = old_folder == previous.folders.end()
-            ? true : old_folder->second;
+        bool folder_enabled = true;
+        if (old_folder != previous.folders.end()) {
+            folder_enabled = old_folder->second;
+        } else {
+            // A newly discovered subfolder inherits the nearest configured parent.
+            size_t parent_length = 0;
+            for (const auto& parent : previous.folders) {
+                if (folder.size() > parent.first.size() &&
+                    folder.compare(0, parent.first.size(), parent.first) == 0 &&
+                    folder[parent.first.size()] == '/' &&
+                    parent.first.size() >= parent_length) {
+                    parent_length = parent.first.size();
+                    folder_enabled = parent.second;
+                }
+            }
+        }
         out << "[" << folder << "] = " << (folder_enabled ? "1" : "0") << "\n";
         for (const auto& asset : assets) {
             const std::string rel = normalize_relative(asset.relative);
