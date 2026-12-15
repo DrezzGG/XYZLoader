@@ -1482,10 +1482,13 @@ ON_MOD_LOAD() {
     xyz::g_supported_game_build = xyz::is_gtasa_android_200();
     if (xyz::g_supported_game_build) xyz::probe_android_stream_symbols();
     xyz::run_scan();
-    // Keep NvFOpen disabled until its ABI and replacement behavior are
-    // validated on the target Android v2.00 build. The previous activation
-    // caused a reported game force close.
-    xyz::modloader_log("STREAM HOOK | disabled after runtime force close; PNG listener remains active");
+    // Activate model/texture streaming only when enabled DFF/TXD candidates
+    // were indexed. Other file types continue through the original NvFOpen.
+    if (xyz::g_supported_game_build) {
+        xyz::install_android_stream_hook();
+    } else {
+        xyz::modloader_log("STREAM HOOK | skipped: unsupported game build");
+    }
 
     // SAUtils is a hard dependency, so its interface should already be
     // registered before this mod's OnModLoad callback. Resolve it directly;
