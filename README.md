@@ -36,7 +36,7 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 
 ## Configuration example
 
-Copy `DrezzXYZLoader.ini.example` to `/storage/emulated/0/XYZLoader/DrezzXYZLoader.ini`.
+Copy `DrezzXYZLoader.ini.example` to `/storage/emulated/0/XYZLoader/DrezzXYZLoader.ini`. The names `pain`, `carpack/car`, `bmw.dff`, and `standalone.dff` below are placeholders demonstrating syntax only; the scanner discovers the actual folders and supported files present in the selected directory.
 
 ```ini
 ; Drezz XYZLoader
