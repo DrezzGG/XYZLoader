@@ -40,6 +40,7 @@ struct Config {
 struct ModConfig {
     std::map<std::string, bool> folders;
     std::map<std::string, bool> files;
+    bool root_files_enabled = true;
 };
 
 struct Candidate {
@@ -430,10 +431,16 @@ static ModConfig read_mod_config(const std::string& config_path) {
         if (line.front() == '[') {
             const auto close = line.find(']');
             if (close == std::string::npos) { section.clear(); continue; }
-            section = normalize_relative(line.substr(1, close - 1));
+            const std::string raw_section = lower(trim(line.substr(1, close - 1)));
+            section = raw_section == "without folder"
+                ? "__without_folder__" : normalize_relative(raw_section);
             const std::string tail = trim(line.substr(close + 1));
             if (!section.empty() && !tail.empty() && tail.front() == '=') {
-                cfg.folders[section] = parse_enabled(tail.substr(1));
+                if (section == "__without_folder__") {
+                    cfg.root_files_enabled = parse_enabled(tail.substr(1));
+                } else {
+                    cfg.folders[section] = parse_enabled(tail.substr(1));
+                }
             }
             continue;
         }
@@ -442,7 +449,9 @@ static ModConfig read_mod_config(const std::string& config_path) {
         std::string key = trim(line.substr(0, eq));
         if (key.empty() || key.front() != '-') continue;
         key.erase(0, 1);
-        const std::string file = normalize_relative(section + "/" + key);
+        const std::string file = section == "__without_folder__"
+            ? normalize_relative(key)
+            : normalize_relative(section + "/" + key);
         if (!file.empty()) cfg.files[file] = parse_enabled(line.substr(eq + 1));
     }
     return cfg;
@@ -452,6 +461,7 @@ static bool asset_enabled(const ModConfig& cfg, const std::string& relative_file
     const std::string relative = normalize_relative(relative_file);
     const auto file = cfg.files.find(relative);
     if (file != cfg.files.end()) return file->second;
+    if (relative.find('/') == std::string::npos) return cfg.root_files_enabled;
 
     // The most specific matching folder switch takes precedence.
     size_t best_length = 0;
@@ -481,9 +491,7 @@ static bool write_loader_config(const std::string& config_path,
         LOGE("Cannot write loader config: %s", temporary.c_str());
         return false;
     }
-    out << "; Drezz XYZLoader settings only\n"
-        << "; Per-mod ON/OFF switches are stored in XYZLoader/modloader.ini\n\n"
-        << "[XYZLoader]\n"
+    out << "[XYZLoader]\n"
         << "LoaderDirectory = " << config.mod_directory << "\n";
     out.close();
     if (!out.good()) {
@@ -668,8 +676,9 @@ static void scan_dir(const std::string& root, const std::string& path,
             continue;
         }
         if (!S_ISREG(entry_stat.st_mode)) continue;
-        if (relative.empty()) {
-            LOGI("ROOT FILE IGNORED (not a mod asset): %s", full.c_str());
+        if (relative.empty() &&
+            (lower(name) == "modloader.ini" || lower(name) == "modloader.log" ||
+             lower(name) == "modloader.ini.tmp")) {
             continue;
         }
         if (lower(name) == "mod.ini") {
@@ -1005,9 +1014,16 @@ static bool write_dynamic_mod_config(const std::string& config_path,
         LOGE("Cannot write mod switch list: %s", temporary.c_str());
         return false;
     }
-    out << "; Drezz XYZLoader folder and individual-file ON/OFF switches\n"
-        << "; 1/on = enabled, 0/off = disabled\n"
-        << "; A file entry overrides its parent folder entry.\n\n";
+    out << "[WITHOUT FOLDER] = " << (previous.root_files_enabled ? "1" : "0") << "\n";
+    for (const auto& asset : assets) {
+        const std::string rel = normalize_relative(asset.relative);
+        if (rel.find('/') != std::string::npos) continue;
+        const auto old_file = previous.files.find(rel);
+        const bool file_enabled = old_file == previous.files.end()
+            ? true : old_file->second;
+        out << "-" << asset.relative << " = " << (file_enabled ? "1" : "0") << "\n";
+    }
+    out << "\n";
 
     for (const auto& folder : all_folders) {
         const auto old_folder = previous.folders.find(folder);
