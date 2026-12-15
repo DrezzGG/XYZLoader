@@ -1,0 +1,39 @@
+name: XYZLoader Android Native Build
+
+on:
+  push:
+    branches: [v1-foundation]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install NDK and CMake
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Configure native build
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=armeabi-v7a \
+            -DANDROID_PLATFORM=android-21 \
+            -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build build --config Release --parallel 2
+      - name: Verify shared library
+        run: test -f build/libxyzloader32.so
+      - name: Upload native library
+        uses: actions/upload-artifact@v4
+        with:
+          name: DrezzXYZLoader-v1-foundation-armeabi-v7a
+          path: build/libxyzloader32.so
+          if-no-files-found: error
