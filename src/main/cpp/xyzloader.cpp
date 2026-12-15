@@ -35,6 +35,7 @@ NEEDGAME(com.rockstargames.gtasa)
 namespace xyz {
 struct Config {
     std::string mod_directory = "/storage/emulated/0/XYZLoader";
+    bool list_only = true;
     std::map<std::string, bool> folders;
     std::map<std::string, bool> files;
 };
@@ -385,6 +386,10 @@ static Config read_config(const std::string& config_path) {
             if (!value.empty()) cfg.mod_directory = value;
             continue;
         }
+        if (lower(section) == "xyzloader" && lower(key) == "list only") {
+            cfg.list_only = parse_enabled(value);
+            continue;
+        }
         if (lower(key) == "moddirectory") { // Legacy config compatibility.
             if (!value.empty()) cfg.mod_directory = value;
             continue;
@@ -422,6 +427,9 @@ static bool folder_enabled_for(const Config& cfg, const std::string& relative_fo
 }
 
 static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
+    // List Only controls whether per-mod ON/OFF entries are applied.
+    // OFF means every discovered mod is enabled by default.
+    if (!cfg.list_only) return true;
     const auto slash = relative_file.find_last_of('/');
     const std::string folder = slash == std::string::npos
         ? std::string() : relative_file.substr(0, slash);
@@ -792,7 +800,8 @@ static void write_dynamic_config(const std::string& config_path,
         << "; Author : Drezz\n"
         << "; Credit   : ChatGPT Codex\n\n"
         << "[XYZLoader]\n"
-        << "LoaderDirectory = " << previous.mod_directory << "\n\n"
+        << "LoaderDirectory = " << previous.mod_directory << "\n"
+        << "List Only = " << (previous.list_only ? "on" : "off") << "\n\n"
         << "{Mod List}\n\n";
 
     std::map<std::string, std::vector<std::string>> grouped;
@@ -991,7 +1000,8 @@ static bool is_gtasa_android_200() {
 
 static void run_scan() {
     // AML's root path is /Android/data/<package>/ (without /files).
-    // The config belongs in <game directory>/configs/DrezzXYZLoader.ini.
+    // Loader configuration and log live at the XYZLoader root; mod assets
+    // are isolated in its dedicated modloader/ directory.
     const char* game_path = (aml != nullptr) ? aml->GetAndroidDataRootPath() : nullptr;
     if (game_path == nullptr || *game_path == '\0') {
         LOGE("AML did not provide the active game directory");
@@ -999,16 +1009,26 @@ static void run_scan() {
     }
 
     const std::string game_directory = game_path;
-    const std::string config_directory = game_directory + "/configs";
-    const std::string config_path = config_directory + "/DrezzXYZLoader.ini";
     const std::string default_root = "/storage/emulated/0/XYZLoader";
+    const std::string config_path = default_root + "/modloader.ini";
+    const std::string legacy_config_path =
+        game_directory + "/configs/DrezzXYZLoader.ini";
 
-    if (!ensure_directory_tree(config_directory)) {
-        LOGE("Cannot create game configs directory: %s", config_directory.c_str());
-        return;
+    Config cfg;
+    std::ifstream current_config(config_path);
+    if (current_config.good()) {
+        current_config.close();
+        cfg = read_config(config_path);
+    } else {
+        // Import old per-mod settings once when migrating to the new layout.
+        std::ifstream legacy_config(legacy_config_path);
+        if (legacy_config.good()) {
+            legacy_config.close();
+            cfg = read_config(legacy_config_path);
+            modloader_log("MIGRATION | imported legacy config settings");
+        }
     }
 
-    Config cfg = read_config(config_path);
     const std::string selected_root =
         fixed_loader_directory(cfg.mod_directory, default_root);
     if (!ensure_directory_tree(selected_root)) {
@@ -1016,14 +1036,22 @@ static void run_scan() {
              selected_root.c_str());
         return;
     }
+    const std::string mods_directory = selected_root + "/modloader";
+    if (!ensure_directory_tree(mods_directory)) {
+        LOGE("Cannot initialize mod directory: %s", mods_directory.c_str());
+        return;
+    }
+
     cfg.mod_directory = selected_root;
     open_modloader_log(selected_root);
     modloader_log("SCAN | beginning mod folder scan");
+    modloader_log("CONFIG | " + config_path);
+    modloader_log("MOD DIRECTORY | " + mods_directory);
 
     std::vector<Candidate> discovered;
     std::set<std::string> addons;
     std::set<std::string> folders;
-    scan_dir(selected_root, selected_root, "", discovered, addons, folders);
+    scan_dir(mods_directory, mods_directory, "", discovered, addons, folders);
     std::sort(discovered.begin(), discovered.end(),
         [](const Candidate& a, const Candidate& b) {
             return lower(a.relative) < lower(b.relative);
