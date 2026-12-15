@@ -946,7 +946,7 @@ static bool has_matching_texture(const Candidate& dff,
     return img_index.find(stem + ".txd") != img_index.end();
 }
 
-static void write_dynamic_mod_config(const std::string& config_path,
+static bool write_dynamic_mod_config(const std::string& config_path,
                                       const std::set<std::string>& folders,
                                       const std::vector<Candidate>& assets,
                                       const ModConfig& previous) {
@@ -967,7 +967,7 @@ static void write_dynamic_mod_config(const std::string& config_path,
     std::ofstream out(temporary, std::ios::trunc);
     if (!out.good()) {
         LOGE("Cannot write mod switch list: %s", temporary.c_str());
-        return;
+        return false;
     }
 
     out << "; Drezz XYZLoader mod ON/OFF list\n"
@@ -982,14 +982,15 @@ static void write_dynamic_mod_config(const std::string& config_path,
     if (!out.good()) {
         std::remove(temporary.c_str());
         LOGE("Failed while writing mod switch list");
-        return;
+        return false;
     }
     if (std::rename(temporary.c_str(), config_path.c_str()) != 0) {
         LOGE("Could not replace mod switch list; keeping previous config");
         std::remove(temporary.c_str());
-        return;
+        return false;
     }
     LOGI("Mod switch list refreshed: %s", config_path.c_str());
+    return true;
 }
 // Build a global texture-name lookup only for names that resolve to one TXD target.
 // The SAUtils callback provides the texture name, not the source dictionary, so
@@ -1153,15 +1154,6 @@ static void run_scan() {
         LOGI("No modloader.ini found; importing legacy mod switches from DrezzXYZLoader.ini");
     }
 
-    const std::string loader_config_directory = game_directory + "/configs";
-    if (ensure_directory_tree(loader_config_directory)) {
-        if (!write_loader_config(loader_config_path, loader_cfg)) {
-            LOGW("Loader config cleanup failed; mod scanning will continue");
-        }
-    } else {
-        LOGW("Cannot access configs directory; preserving existing DrezzXYZLoader.ini");
-    }
-
     const std::string mods_directory = selected_root + "/modloader";
     g_mods_directory = mods_directory;
     if (!ensure_directory_tree(mods_directory)) {
@@ -1191,8 +1183,24 @@ static void run_scan() {
     size_t img_entries = 0;
     scan_img_archives(game_directory, img_index, img_archives, img_entries);
 
-    write_dynamic_mod_config(config_path, folders, discovered, mod_cfg);
-    mod_cfg = read_mod_config(config_path);
+    const bool mod_config_saved =
+        write_dynamic_mod_config(config_path, folders, discovered, mod_cfg);
+    if (mod_config_saved) {
+        mod_cfg = read_mod_config(config_path);
+        const std::string loader_config_directory = game_directory + "/configs";
+        if (ensure_directory_tree(loader_config_directory)) {
+            if (!write_loader_config(loader_config_path, loader_cfg)) {
+                LOGW("Loader config cleanup failed; keeping the previous file");
+            } else {
+                modloader_log("CONFIG | DrezzXYZLoader.ini retained with loader-only settings");
+            }
+        } else {
+            LOGW("Cannot access configs directory; preserving existing DrezzXYZLoader.ini");
+        }
+    } else {
+        LOGW("Mod switch list was not saved; keeping legacy loader config unchanged");
+        modloader_log("CONFIG | migration not finalized because modloader.ini could not be saved");
+    }
 
     std::vector<Candidate> enabled;
     std::vector<Candidate> disabled;
