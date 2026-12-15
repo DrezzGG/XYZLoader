@@ -55,7 +55,8 @@ static bool parse_enabled(const std::string& value) {
 
 static bool is_directory(const std::string& path) {
     struct stat st {};
-    return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+    return lstat(path.c_str(), &st) == 0 &&
+           !S_ISLNK(st.st_mode) && S_ISDIR(st.st_mode);
 }
 
 static bool supported_asset(const std::string& name) {
@@ -184,11 +185,19 @@ static void scan_dir(const std::string& root, const std::string& path,
         const std::string full = path + "/" + name;
         const std::string rel = relative.empty() ? name : relative + "/" + name;
 
-        if (ent->d_type == DT_LNK) continue;
-        if (ent->d_type == DT_DIR || (ent->d_type == DT_UNKNOWN && is_directory(full))) {
+        // Use lstat-based checks instead of trusting dirent::d_type:
+        // some Android filesystems report DT_UNKNOWN, and symlinks must not
+        // escape the selected mod directory or create recursive loops.
+        struct stat entry_stat {};
+        if (lstat(full.c_str(), &entry_stat) != 0 || S_ISLNK(entry_stat.st_mode)) {
+            LOGW("Skipping inaccessible entry or symlink: %s", full.c_str());
+            continue;
+        }
+        if (S_ISDIR(entry_stat.st_mode)) {
             scan_dir(root, full, rel, assets, addons, depth + 1);
             continue;
         }
+        if (!S_ISREG(entry_stat.st_mode)) continue;
         if (lower(name) == "mod.ini") {
             has_mod_ini = true;
             continue;
@@ -215,9 +224,11 @@ static void run_scan() {
     scan_dir(cfg.mod_directory, cfg.mod_directory, "", discovered, addons);
 
     std::vector<Candidate> enabled;
+    std::vector<Candidate> disabled;
     for (const auto& item : discovered) {
         const std::string relative = normalize_relative(item.relative);
         if (asset_enabled(cfg, relative)) enabled.push_back(item);
+        else disabled.push_back(item);
     }
     std::sort(enabled.begin(), enabled.end(),
         [](const Candidate& a, const Candidate& b) {
@@ -232,11 +243,14 @@ static void run_scan() {
         conflicts[basename].push_back(item.relative);
     }
 
-    LOGI("Scan complete: %zu discovered, %zu enabled, %zu addon folder(s)",
-         discovered.size(), enabled.size(), addons.size());
+    LOGI("Scan complete: %zu discovered, %zu enabled, %zu disabled, %zu addon folder(s)",
+         discovered.size(), enabled.size(), disabled.size(), addons.size());
     for (const auto& addon : addons) LOGI("ADDON: %s (mod.ini found)", addon.c_str());
     for (const auto& item : enabled) {
         LOGI("ENABLED: %s", item.absolute.c_str());
+    }
+    for (const auto& item : disabled) {
+        LOGI("DISABLED: %s", item.absolute.c_str());
     }
     for (const auto& entry : conflicts) {
         if (entry.second.size() > 1) {
