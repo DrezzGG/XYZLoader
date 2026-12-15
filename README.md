@@ -8,17 +8,17 @@ XYZLoader is a folder-based file replacement loader for the Android edition of G
 ## Current implementation
 
 - Native AML plugin: `libxyzloader32.so` (`armeabi-v7a`).
-- Recognizes the supported GTA SA Android v2.00 build before enabling version-specific hooks.
-- Uses `NvFOpen` as the generic file-open interception point when the expected symbol is present.
-- Builds a virtual-path index from enabled files in the mod directory and redirects matching read-only game file opens to the selected mod file.
-- Supports path-based replacement for DFF, TXD, COL, IFP, IMG, DAT, IDE, IPL, CFG, RRR, GXT/FXT, FXP, PNG and other regular files.
-- Includes extensionless Android audio assets when they are placed under an `audio/` path, including layouts that mirror `files/audio/`.
+- Checks the supported GTA SA Android v2.00 build before attempting version-specific hooks.
+- Attempts to use `NvFOpen` as a generic file-open interception point when the expected symbol resolves and the AML hook succeeds.
+- Builds a virtual-path index from enabled files in the mod directory.
+- Catalogs DFF, TXD, COL, IFP, IMG, DAT, IDE, IPL, CFG, RRR, GXT/FXT, FXP, PNG and regular files.
+- Includes extensionless Android audio assets placed under an `audio/` path.
 - Does not redirect write/append handles or native `.so` library loads.
 - Keeps the existing PNG texture lookup integration through SAUtils.
-- Preserves per-folder and per-file ON/OFF rules in `modloader.ini`.
+- Uses one ON/OFF switch per top-level mod folder.
 - Rejects Windows `.dll` files; they are not Android native libraries.
 
-**Runtime status:** the native library compiles and the stream hook is installed only if the expected `NvFOpen` symbol resolves on the supported game build. Actual in-game replacement still needs device testing. The stream hook is generic; individual formats are parsed by the game, not by XYZLoader.
+**Runtime status:** a successful native build confirms compilation and ELF architecture only. It does not prove that the game hook or each replacement format works in-game. Actual replacement still requires device testing.
 
 ## Folder layout
 
@@ -37,26 +37,34 @@ XYZLoader is a folder-based file replacement loader for the Android edition of G
         └── gta3.txd/
             └── Uncompressed32bpp/
                 └── radar00.png
+
+<Game data directory>/
+└── configs/
+    └── DrezzXYZLoader.ini
 ```
 
-A mod folder name such as `carpack` is only a container. XYZLoader indexes path suffixes so `carpack/models/generic/car.dff` can match the game's `models/generic/car.dff` request.
+**XYZLoader stays at** `/storage/emulated/0/XYZLoader/`. The `modloader/` subdirectory contains mod folders only; it does not contain DrezzXYZLoader or its loader configuration.
 
 ## Configuration
 
-The loader creates `/storage/emulated/0/XYZLoader/modloader.ini`. Example:
+`configs/DrezzXYZLoader.ini` contains loader-wide settings only:
 
 ```ini
 [XYZLoader]
 LoaderDirectory = /storage/emulated/0/XYZLoader
-
-[carpack] = on
--models/generic/car.dff = on
-
-[texturepack] = on
--gta3.txd/Uncompressed32bpp/radar00.png = on
 ```
 
-A folder entry toggles that mod folder. A file entry overrides its folder's setting. The `[carpack]` style entries remain the mod ON/OFF list; there is no `List Only` setting or `{Mod List}` marker.
+`/storage/emulated/0/XYZLoader/modloader.ini` contains only mod ON/OFF switches:
+
+```ini
+[carpack] = on
+[weapon] = off
+[texturepack] = on
+```
+
+Each entry controls the entire matching top-level folder inside `modloader/`. Nested asset folders and individual files do not get separate switches.
+
+When migrating an older configuration, existing mod switches are read from `DrezzXYZLoader.ini`, copied into `modloader.ini`, and removed from the old file. The `DrezzXYZLoader.ini` file itself is kept.
 
 ## Build and testing
 
