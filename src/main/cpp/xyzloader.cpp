@@ -69,6 +69,13 @@ static std::mutex g_modloader_log_mutex;
 static void modloader_log(const std::string& message);
 
 static void* g_gtasa_handle = nullptr;
+using NvFOpenFn = void* (*)(const char*, const char*, bool, bool);
+static NvFOpenFn g_original_nv_fopen = nullptr;
+static uintptr_t g_nv_fopen_address = 0;
+static bool g_stream_hook_installed = false;
+static std::string g_mods_directory;
+static std::map<std::string, std::vector<std::string>> g_stream_replacements;
+static size_t g_stream_open_hits = 0;
 using RwRasterCreateFn = void* (*)(int, int, int, int);
 using RwRasterLockFn = unsigned char* (*)(void*, unsigned char, int);
 using RwRasterUnlockFn = void* (*)(void*);
@@ -97,23 +104,30 @@ static bool probe_android_stream_symbols() {
         return false;
     }
 
+    // Signatures verified against the Android NvF* symbol list:
+    // NvFOpen(char const*, char const*, bool, bool)
+    // NvFRead(void*, unsigned int, unsigned int, void*)
     const char* names[] = {
-        "_Z7NvFOpenPKc",
+        "_Z7NvFOpenPKcS0_bb",
         "_Z7NvFSizePv",
-        "_Z7NvFReadPvmmS_",
+        "_Z7NvFReadPvjjS_",
         "_Z8NvFClosePv"
     };
-    bool all_found = true;
+    bool open_found = false;
     for (const char* name : names) {
-        const bool found = aml->GetSym(g_gtasa_handle, name) != 0;
+        const uintptr_t address = aml->GetSym(g_gtasa_handle, name);
+        const bool found = address != 0;
+        if (std::strcmp(name, "_Z7NvFOpenPKcS0_bb") == 0) {
+            g_nv_fopen_address = address;
+            open_found = found;
+        }
         modloader_log(std::string("STREAM SYMBOL | ") + name +
                       (found ? " | FOUND" : " | MISSING"));
-        all_found = all_found && found;
     }
-    modloader_log(std::string("STREAM PROBE | ") +
-                  (all_found ? "all candidate symbols found; ABI/hook validation still required"
-                             : "incomplete symbol set; runtime stream hook remains disabled"));
-    return all_found;
+    modloader_log(std::string("STREAM PROBE | NvFOpen hook target ") +
+                  (open_found ? "FOUND; waiting for replacement index"
+                              : "MISSING; runtime file replacement unavailable"));
+    return open_found;
 }
 
 static bool resolve_rw_texture_symbols() {
@@ -438,6 +452,119 @@ static bool asset_enabled(const Config& cfg, const std::string& relative_file) {
     return folder_enabled_for(cfg, folder);
 }
 
+// Index every suffix of each enabled mod path. A mod folder such as
+// "carpack/models/generic/car.dff" can therefore replace the game's
+// "models/generic/car.dff" without requiring the mod's folder name to match.
+static void build_stream_replacement_index(const std::vector<Candidate>& enabled) {
+    g_stream_replacements.clear();
+    for (const auto& item : enabled) {
+        const std::string relative = normalize_relative(item.relative);
+        if (relative.empty()) continue;
+        size_t start = 0;
+        while (start < relative.size()) {
+            const std::string suffix = relative.substr(start);
+            g_stream_replacements[suffix].push_back(item.absolute);
+            const size_t slash = relative.find('/', start);
+            if (slash == std::string::npos) break;
+            start = slash + 1;
+        }
+    }
+    for (auto& entry : g_stream_replacements) {
+        std::sort(entry.second.begin(), entry.second.end());
+        if (entry.second.size() > 1) {
+            modloader_log("STREAM CONFLICT | " + entry.first + " | " +
+                          std::to_string(entry.second.size()) +
+                          " candidates; first sorted candidate selected");
+        }
+    }
+    modloader_log("STREAM INDEX | " + std::to_string(g_stream_replacements.size()) +
+                  " virtual path suffix(es) from enabled mod files");
+}
+
+static std::string normalize_game_request(const char* requested) {
+    if (requested == nullptr) return {};
+    std::string path(requested);
+    std::replace(path.begin(), path.end(), '\\', '/');
+    path = lower(trim(path));
+    while (path.compare(0, 2, "./") == 0) path.erase(0, 2);
+    while (!path.empty() && path.front() == '/') path.erase(path.begin());
+
+    const std::string game_root = lower(g_game_directory);
+    if (!game_root.empty() && path.compare(0, game_root.size(), game_root) == 0) {
+        path.erase(0, game_root.size());
+        while (!path.empty() && path.front() == '/') path.erase(path.begin());
+    }
+    if (path.compare(0, 6, "files/") == 0) path.erase(0, 6);
+    return path;
+}
+
+static const std::string* find_stream_replacement(const char* requested) {
+    const std::string path = normalize_game_request(requested);
+    if (path.empty()) return nullptr;
+
+    const std::string* best = nullptr;
+    size_t best_length = 0;
+    for (const auto& entry : g_stream_replacements) {
+        const std::string& suffix = entry.first;
+        const bool matches = path == suffix ||
+            (path.size() > suffix.size() &&
+             path.compare(path.size() - suffix.size(), suffix.size(), suffix) == 0 &&
+             path[path.size() - suffix.size() - 1] == '/');
+        if (matches && suffix.size() > best_length && !entry.second.empty()) {
+            best = &entry.second.front();
+            best_length = suffix.size();
+        }
+    }
+    return best;
+}
+
+static void* hook_nv_fopen(const char* filename, const char* mode,
+                           bool from_apk, bool unknown_flag) {
+    if (g_original_nv_fopen == nullptr) return nullptr;
+    if (filename != nullptr && g_stream_hook_installed) {
+        const std::string requested(filename);
+        const std::string mods_root = lower(g_mods_directory);
+        if (lower(requested).compare(0, mods_root.size(), mods_root) != 0) {
+            const std::string* replacement = find_stream_replacement(filename);
+            if (replacement != nullptr) {
+                void* handle = g_original_nv_fopen(
+                    replacement->c_str(), mode, from_apk, unknown_flag);
+                if (handle != nullptr) {
+                    ++g_stream_open_hits;
+                    if (g_stream_open_hits <= 200) {
+                        modloader_log("STREAM REPLACED | " + requested +
+                                      " -> " + *replacement);
+                    }
+                    return handle;
+                }
+                modloader_log("STREAM FALLBACK | replacement open failed: " +
+                              *replacement + " | original: " + requested);
+            }
+        }
+    }
+    return g_original_nv_fopen(filename, mode, from_apk, unknown_flag);
+}
+
+static bool install_android_stream_hook() {
+    if (g_stream_hook_installed) return true;
+    if (!g_supported_game_build || aml == nullptr ||
+        g_gtasa_handle == nullptr || g_nv_fopen_address == 0) {
+        modloader_log("STREAM HOOK | not installed: unsupported build or NvFOpen symbol missing");
+        return false;
+    }
+    const bool installed = aml->Hook(
+        reinterpret_cast<void*>(g_nv_fopen_address),
+        reinterpret_cast<void*>(&hook_nv_fopen),
+        reinterpret_cast<void**>(&g_original_nv_fopen));
+    if (!installed || g_original_nv_fopen == nullptr) {
+        modloader_log("STREAM HOOK | AML Hook failed for NvFOpen");
+        return false;
+    }
+    g_stream_hook_installed = true;
+    modloader_log("STREAM HOOK | NvFOpen installed; generic file replacement active");
+    return true;
+}
+
 static void scan_dir(const std::string& root, const std::string& path,
                      const std::string& relative, std::vector<Candidate>& assets,
                      std::set<std::string>& addons, std::set<std::string>& folders,
@@ -483,7 +610,9 @@ static void scan_dir(const std::string& root, const std::string& path,
             LOGW("WINDOWS DLL SKIPPED (not loadable on Android): %s", full.c_str());
             continue;
         }
-        if (supported_asset(name)) assets.push_back({full, rel});
+        // ModLoader-style streaming is path based: keep extensionless Android
+        // audio assets and other game files too. Windows DLLs remain excluded.
+        assets.push_back({full, rel});
     }
     closedir(dir);
 
@@ -987,6 +1116,8 @@ static bool is_gtasa_android_200() {
     return false;
 }
 
+static std::string g_game_directory;
+
 static void run_scan() {
     // AML's root path is /Android/data/<package>/ (without /files).
     // Loader configuration and log live at the XYZLoader root; mod assets
@@ -998,6 +1129,7 @@ static void run_scan() {
     }
 
     const std::string game_directory = game_path;
+    g_game_directory = game_directory;
     const std::string default_root = "/storage/emulated/0/XYZLoader";
     const std::string config_path = default_root + "/modloader.ini";
     const std::string legacy_config_path =
@@ -1031,6 +1163,7 @@ static void run_scan() {
         return;
     }
     const std::string mods_directory = selected_root + "/modloader";
+    g_mods_directory = mods_directory;
     if (!ensure_directory_tree(mods_directory)) {
         LOGE("Cannot initialize mod directory: %s", mods_directory.c_str());
         return;
@@ -1151,6 +1284,7 @@ static void run_scan() {
         [](const Candidate& a, const Candidate& b) {
             return lower(a.relative) < lower(b.relative);
         });
+    build_stream_replacement_index(enabled);
 
     // Index mod-provided IMG archives as well as the game's own archives.
     // This is a discovery/indexing stage; runtime streaming replacement still
@@ -1242,6 +1376,7 @@ ON_MOD_LOAD() {
     xyz::g_supported_game_build = xyz::is_gtasa_android_200();
     if (xyz::g_supported_game_build) xyz::probe_android_stream_symbols();
     xyz::run_scan();
+    if (xyz::g_supported_game_build) xyz::install_android_stream_hook();
 
     // SAUtils is a hard dependency, so its interface should already be
     // registered before this mod's OnModLoad callback. Resolve it directly;
