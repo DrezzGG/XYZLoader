@@ -124,8 +124,8 @@ static std::string fixed_loader_directory(std::string path,
 
 enum class AssetKind {
     Model, TextureDictionary, TextureImage, Collision, Animation,
-    Data, Ide, Ipl, Config, ImageArchive, Script, Text, Effects,
-    Audio, NativePlugin, Other
+    Data, Ide, Ipl, Config, ImageArchive, VehicleRecording, Text, Effects,
+    NativePlugin, Other
 };
 
 static AssetKind classify_asset(const std::string& name) {
@@ -142,10 +142,9 @@ static AssetKind classify_asset(const std::string& name) {
     if (ext == ".ipl") return AssetKind::Ipl;
     if (ext == ".cfg") return AssetKind::Config;
     if (ext == ".img") return AssetKind::ImageArchive;
-    if (ext == ".scm" || ext == ".rrr") return AssetKind::Script;
+    if (ext == ".rrr") return AssetKind::VehicleRecording;
     if (ext == ".gxt" || ext == ".fxt") return AssetKind::Text;
     if (ext == ".fxp") return AssetKind::Effects;
-    if (ext == ".wav" || ext == ".mp3" || ext == ".osw") return AssetKind::Audio;
     if (ext == ".so") return AssetKind::NativePlugin;
     return AssetKind::Other;
 }
@@ -166,10 +165,9 @@ static const char* asset_kind_name(AssetKind kind) {
         case AssetKind::Ipl: return "IPL";
         case AssetKind::Config: return "CFG";
         case AssetKind::ImageArchive: return "IMG";
-        case AssetKind::Script: return "SCM/RRR";
+        case AssetKind::VehicleRecording: return "RRR";
         case AssetKind::Text: return "GXT/FXT";
         case AssetKind::Effects: return "FXP";
-        case AssetKind::Audio: return "AUDIO";
         case AssetKind::NativePlugin: return "ANDROID_SO";
         default: return "OTHER";
     }
