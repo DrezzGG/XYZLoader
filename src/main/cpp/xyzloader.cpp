@@ -66,6 +66,8 @@ static size_t g_texture_lookup_hits = 0;
 static std::ofstream g_modloader_log;
 static std::mutex g_modloader_log_mutex;
 
+static void modloader_log(const std::string& message);
+
 static void* g_gtasa_handle = nullptr;
 using RwRasterCreateFn = void* (*)(int, int, int, int);
 using RwRasterLockFn = unsigned char* (*)(void*, unsigned char, int);
@@ -852,7 +854,7 @@ static void build_texture_name_lookup() {
 // SAUtils exposes the supported RenderWare texture loader and texture lookup
 // listener. This avoids hard-coded game offsets and private symbol-name guesses.
 static void* texture_lookup_listener(const char* texture_name) {
-    if (g_sa_utils == nullptr || texture_name == nullptr || *texture_name == '\\0') {
+    if (g_sa_utils == nullptr || texture_name == nullptr || *texture_name == '\0') {
         return nullptr;
     }
     ++g_texture_lookup_calls;
