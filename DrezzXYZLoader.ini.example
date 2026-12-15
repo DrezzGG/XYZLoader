@@ -2,13 +2,21 @@
 ; Author : Drezz
 ; Credit   : ChatGPT Codex
 
-; Default folder: /storage/emulated/0/XYZLoader
-; Auto Scan and Recursive Scan are always enabled.
-; Folder rules use [folder/path] = 1 or 0.
-; File rules use -filename.ext = 1 or 0.
+[XYZLoader]
+; LoaderDirectory is the parent path; XYZLoader remains the fixed folder name.
+; Example below resolves to /storage/emulated/0/XYZLoader
+LoaderDirectory = /storage/emulated/0/XYZLoader
+
+{Mod List}
+
+; Auto Scan and Recursive Scan are built in and always enabled.
+; Folder rules: [folder/path] = 1 or 0.
+; File rules: -filename.ext = 1 or 0.
 ; A file rule overrides its folder rule.
-; The names below are examples only. Replace them with your actual mod folders/files.
-; Unlisted discovered assets stay enabled by default.
+; These names are placeholders only; installed mods are discovered automatically.
+
+[Without folder] = 1
+-standalone.dff = 1
 
 [pain] = 1
 -pain.dff = 1
@@ -16,6 +24,3 @@
 
 [carpack/car] = 1
 -bmw.dff = 1
-
-[Without folder] = 1
--standalone.dff = 1
