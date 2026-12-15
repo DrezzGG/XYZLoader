@@ -225,14 +225,14 @@ static void write_dynamic_config(const std::string& config_path,
         return;
     }
 
-    out << "; Drezz XYZLoader\\n"
-        << "; Author : Drezz\\n"
-        << "; Credit   : ChatGPT Codex\\n\\n";
+    out << "; Drezz XYZLoader\n"
+        << "; Author : Drezz\n"
+        << "; Credit   : ChatGPT Codex\n\n";
 
     // Always keep the root-files group, even when it is currently empty.
     out << "[Without folder] = "
         << (previous.folders.count("without folder")
-            ? (previous.folders.at("without folder") ? 1 : 0) : 1) << "\\n";
+            ? (previous.folders.at("without folder") ? 1 : 0) : 1) << "\n";
     std::map<std::string, std::vector<std::string>> grouped;
     for (const auto& asset : assets) {
         const std::string rel = normalize_relative(asset.relative);
@@ -240,18 +240,18 @@ static void write_dynamic_config(const std::string& config_path,
         if (slash == std::string::npos) {
             const auto old = previous.files.find(rel);
             out << "-" << asset.relative << " = "
-                << (old != previous.files.end() ? (old->second ? 1 : 0) : 1) << "\\n";
+                << (old != previous.files.end() ? (old->second ? 1 : 0) : 1) << "\n";
         } else {
             grouped[rel.substr(0, slash)].push_back(asset.relative.substr(slash + 1));
         }
     }
-    out << "\\n";
+    out << "\n";
 
     for (const auto& folder : folders) {
         const auto old_folder = previous.folders.find(folder);
         out << "[" << folder << "] = "
             << (old_folder != previous.folders.end() ? (old_folder->second ? 1 : 0) : 1)
-            << "\\n";
+            << "\n";
         auto files = grouped[folder];
         std::sort(files.begin(), files.end(),
             [](const std::string& a, const std::string& b) { return lower(a) < lower(b); });
@@ -260,9 +260,9 @@ static void write_dynamic_config(const std::string& config_path,
             const auto old_file = previous.files.find(key);
             out << "-" << filename << " = "
                 << (old_file != previous.files.end() ? (old_file->second ? 1 : 0) : 1)
-                << "\\n";
+                << "\n";
         }
-        out << "\\n";
+        out << "\n";
     }
     out.close();
     if (!out.good()) {
