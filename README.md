@@ -16,7 +16,7 @@ XYZLoader is a folder-based mod discovery project inspired by the workflow of Mo
 - Loader location is configurable through `[XYZLoader]` / `LoaderDirectory`.
 - The loader folder name remains fixed as `XYZLoader`.
 - Automatic recursive scanning (always on; no config switches)
-- Expanded asset catalog: DFF, TXD, PNG, COL, IFP, DAT, IDE, IPL, CFG, IMG, SCM, RRR, GXT, FXT, FXP, WAV, MP3, OSW and Android `.so` candidates
+- Expanded asset catalog: DFF, TXD, PNG, COL, IFP, DAT, IDE, IPL, CFG, IMG, RRR, GXT, FXT, FXP and Android `.so` candidates
 - Mod-provided IMG v1/v2 archive directory indexing in addition to game IMG indexing
 - Deterministic virtual-path conflict catalog for duplicate mod assets
 - Windows `.dll` files are explicitly rejected because Windows binaries cannot be loaded by Android
@@ -92,6 +92,6 @@ GitHub Actions builds the 32-bit Android shared library with the Android NDK and
 3. SAUtils texture lookup listener and RenderWare PNG creation integration (current stage).
 4. Port the Android Mod Loader file funnel and streaming hooks to GTA SA Android v2.00 ARMv7 (the upstream Android port currently targets 2.11 ARM64 and cannot be copied directly).
 5. Connect the asset catalog to the v2.00 ARMv7 file-open/stream hooks for DFF, TXD, COL, IFP, IMG and texture loading.
-6. Port data/text/script/effects/audio plugins and add runtime tests for each supported class.
+6. After PNG works in-game, implement Android-relevant DFF/TXD/COL/IFP and IMG streaming replacement. SCM and desktop-oriented WAV/MP3/OSW formats are intentionally excluded from the Android target.
 
 No game assets are included.
