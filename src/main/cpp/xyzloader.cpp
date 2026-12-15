@@ -461,7 +461,7 @@ static bool asset_enabled(const ModConfig& cfg, const std::string& relative_file
 }
 
 // Keep loader-wide settings in configs/DrezzXYZLoader.ini. Per-mod switches
-// are intentionally written only to <XYZLoader>/modloader.ini.
+// are written to <XYZLoader>/modloader.ini; mod folders live directly in <XYZLoader>.
 static bool write_loader_config(const std::string& config_path,
                                 const Config& config) {
     const std::string temporary = config_path + ".tmp";
@@ -980,7 +980,7 @@ static bool write_dynamic_mod_config(const std::string& config_path,
     }
 
     out << "; Drezz XYZLoader mod ON/OFF list\n"
-        << "; One entry controls the whole mod folder under /modloader/\n\n";
+        << "; One entry controls the whole top-level mod folder under XYZLoader/\n\n";
     for (const auto& mod : mods) {
         const auto old = previous.mods.find(mod);
         const bool enabled = old == previous.mods.end() ? true : old->second;
@@ -1128,8 +1128,7 @@ static bool is_gtasa_android_200() {
 
 static void run_scan() {
     // AML's root path is /Android/data/<package>/ (without /files).
-    // Loader configuration and log live at the XYZLoader root; mod assets
-    // are isolated in its dedicated modloader/ directory.
+    // Loader configuration, log, and mod folders all live directly at the XYZLoader root.
     const char* game_path = (aml != nullptr) ? aml->GetAndroidDataRootPath() : nullptr;
     if (game_path == nullptr || *game_path == '\0') {
         LOGE("AML did not provide the active game directory");
@@ -1163,12 +1162,10 @@ static void run_scan() {
         LOGI("No modloader.ini found; importing legacy mod switches from DrezzXYZLoader.ini");
     }
 
-    const std::string mods_directory = selected_root + "/modloader";
+    // Do not create a nested modloader/ directory. Scan mod folders directly
+    // beside modloader.ini and modloader.log in the configured root.
+    const std::string mods_directory = selected_root;
     g_mods_directory = mods_directory;
-    if (!ensure_directory_tree(mods_directory)) {
-        LOGE("Cannot initialize mod directory: %s", mods_directory.c_str());
-        return;
-    }
 
     open_modloader_log(selected_root);
     modloader_log("SCAN | beginning mod folder scan");
@@ -1179,7 +1176,7 @@ static void run_scan() {
     std::vector<Candidate> discovered;
     std::set<std::string> addons;
     std::set<std::string> folders;
-    scan_dir(mods_directory, mods_directory, "", discovered, addons, folders);
+    scan_dir(selected_root, selected_root, "", discovered, addons, folders);
     std::sort(discovered.begin(), discovered.end(),
         [](const Candidate& a, const Candidate& b) {
             return lower(a.relative) < lower(b.relative);
