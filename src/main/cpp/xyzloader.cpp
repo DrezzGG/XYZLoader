@@ -59,6 +59,7 @@ static constexpr size_t kMaxDecodedPngBytes = 32ULL * 1024ULL * 1024ULL;
 static ISAUtils* g_sa_utils = nullptr;
 static bool g_texture_listener_registered = false;
 static bool g_supported_game_build = false;
+static bool g_scan_complete = false;
 static size_t g_texture_lookup_calls = 0;
 static size_t g_texture_lookup_hits = 0;
 static std::ofstream g_modloader_log;
@@ -816,8 +817,9 @@ static void on_interface_added(const char* name, const void* ptr) {
     if (std::strcmp(name, "SAUtils") != 0) return;
     g_sa_utils = const_cast<ISAUtils*>(static_cast<const ISAUtils*>(ptr));
     LOGI("SAUtils interface received");
-    // Defer listener registration until ON_MOD_LOAD has completed the scan.
-    // Registering here can happen before the registry and mapping log exist.
+    // If SAUtils arrives after ON_MOD_LOAD, register now; otherwise ON_MOD_LOAD
+    // registers it after the PNG registry and mapping log have been initialized.
+    if (g_supported_game_build && g_scan_complete) register_texture_lookup_listener();
 }
 
 static bool is_gtasa_android_200() {
@@ -1066,6 +1068,7 @@ static void run_scan() {
     modloader_log("SUMMARY | scan complete; runtime replacement outcomes will be appended below.");
     modloader_log("STATE | SAUtils interface: " + std::string(g_sa_utils ? "AVAILABLE" : "WAITING"));
     modloader_log("STATE | game build: " + std::string(g_supported_game_build ? "SUPPORTED" : "UNSUPPORTED"));
+    g_scan_complete = true;
 }
 } // namespace xyz
 
