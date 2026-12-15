@@ -16,8 +16,6 @@
 
 namespace xyz {
 struct Config {
-    bool auto_scan = true;
-    bool recursive_scan = true;
     std::string mod_directory = "/storage/emulated/0/XYZLoader";
 };
 
@@ -64,9 +62,7 @@ static Config read_config(const std::string& root) {
         if (eq == std::string::npos) continue;
         const auto key = lower(trim(line.substr(0, eq)));
         const auto value = trim(line.substr(eq + 1));
-        if (key == "autoscan") cfg.auto_scan = value == "1" || lower(value) == "true";
-        else if (key == "recursivescan") cfg.recursive_scan = value == "1" || lower(value) == "true";
-        else if (key == "moddirectory" && !value.empty()) cfg.mod_directory = value;
+        if (key == "moddirectory" && !value.empty()) cfg.mod_directory = value;
     }
     return cfg;
 }
@@ -99,16 +95,12 @@ static void scan_dir(const std::string& path, bool recursive,
 static void run_scan() {
     const std::string default_root = "/storage/emulated/0/XYZLoader";
     Config cfg = read_config(default_root);
-    if (!cfg.auto_scan) {
-        LOGI("AutoScan disabled");
-        return;
-    }
     if (!is_directory(cfg.mod_directory)) {
         LOGE("Mod directory does not exist: %s", cfg.mod_directory.c_str());
         return;
     }
     std::vector<std::string> assets;
-    scan_dir(cfg.mod_directory, cfg.recursive_scan, assets);
+    // Automatic recursive scanning is built in; no config switches are needed.\n    scan_dir(cfg.mod_directory, true, assets);
     std::sort(assets.begin(), assets.end());
     LOGI("Scan complete: %zu candidate asset(s)", assets.size());
     for (const auto& asset : assets) LOGI("DISCOVERED: %s", asset.c_str());
